@@ -18,9 +18,9 @@
   }
   body{ font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;
     background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5; padding-bottom:118px; -webkit-font-smoothing:antialiased; }
+  body.kbd{ padding-bottom:24px; }
   .num{ font-variant-numeric:tabular-nums; font-feature-settings:"tnum"; }
 
-  /* ヘッダー */
   header{ position:sticky; top:0; z-index:50; background:#1c1a17; color:#fff; padding:14px 18px 15px; }
   .h-top{ display:flex; align-items:center; justify-content:space-between; }
   .h-title{ font-size:15px; font-weight:700; letter-spacing:.14em; color:#e9dcc4; }
@@ -36,7 +36,6 @@
   .card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 16px; margin-bottom:16px; box-shadow:var(--shadow); }
   .sec-label{ font-size:10px; font-weight:800; color:var(--gold-d); letter-spacing:.16em; margin-bottom:12px; }
 
-  /* チップ（種別・スタッフ・トグル） */
   .chips{ display:flex; flex-wrap:wrap; gap:8px; }
   .chip{ padding:9px 15px; border-radius:11px; border:1.5px solid var(--line2); background:#fff; font-size:14px; font-weight:700; color:var(--sub); transition:.12s; }
   .chip:active{ transform:scale(.96); }
@@ -44,13 +43,13 @@
   .staff-chip.on{ background:var(--ink); border-color:var(--ink); color:#fff; box-shadow:0 2px 8px rgba(32,28,22,.25); }
   .field-sub{ font-size:11px; font-weight:700; color:var(--faint); letter-spacing:.06em; margin:16px 0 8px; }
 
-  /* 税込/税抜トグル */
-  .taxtog{ display:inline-flex; background:var(--bg); border-radius:10px; padding:3px; gap:2px; margin-bottom:2px; }
-  .taxtog button{ border:none; background:transparent; font-family:inherit; font-size:12px; font-weight:800; letter-spacing:.04em; padding:7px 14px; border-radius:8px; color:var(--sub); }
+  .taxtog{ display:flex; background:var(--bg); border-radius:11px; padding:3px; gap:2px; }
+  .taxtog button{ flex:1; border:none; background:transparent; font-family:inherit; font-size:12.5px; font-weight:800; letter-spacing:.02em; padding:9px 6px; border-radius:8px; color:var(--sub); }
   .taxtog button.on.incl{ background:var(--incl); color:#fff; }
   .taxtog button.on.excl{ background:var(--excl); color:#fff; }
+  .taxtog button.on.auto{ background:var(--gold); color:#fff; }
+  .taxtog button.on.rate{ background:var(--ink); color:#fff; }
 
-  /* 入力欄 */
   .money{ position:relative; margin-top:8px; }
   .money .cur{ position:absolute; left:16px; top:50%; transform:translateY(-50%); font-size:22px; font-weight:700; color:var(--faint); }
   input.fi{ width:100%; padding:15px 14px 15px 40px; border:1.5px solid var(--line2); border-radius:13px; font-size:22px; font-weight:800; color:var(--ink); background:#fff; outline:none; font-variant-numeric:tabular-nums; }
@@ -61,42 +60,37 @@
   .cnt input{ padding-left:14px; }
   .lbl{ font-size:11px; font-weight:700; color:var(--sub); }
 
-  /* 計算結果ヒーロー */
   .result{ margin-top:16px; border-radius:16px; overflow:hidden; border:1px solid var(--line2); }
   .result .head{ background:var(--gold-soft); padding:8px 14px; display:flex; align-items:center; gap:7px; }
   .result .head .dot{ width:6px; height:6px; border-radius:50%; background:var(--gold); }
   .result .head span{ font-size:10px; font-weight:800; letter-spacing:.16em; color:var(--gold-d); }
   .result .body{ background:#fffdf9; padding:16px; }
-  .hero{ display:flex; align-items:flex-end; justify-content:space-between; }
+  .hero{ display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
   .hero .k{ font-size:12px; font-weight:700; color:var(--sub); padding-bottom:6px; }
-  .hero .k b{ display:block; font-size:15px; color:var(--ink); font-weight:800; }
-  .hero .v{ font-size:34px; font-weight:900; color:var(--gold-d); letter-spacing:-.02em; line-height:1; }
+  .hero .v{ font-size:33px; font-weight:900; color:var(--gold-d); letter-spacing:-.02em; line-height:1; white-space:nowrap; }
   .hero .v .yy{ font-size:19px; margin-right:1px; }
   .rrow{ display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:7px 0; border-top:1px dashed var(--line2); margin-top:12px; }
-  .rrow:first-of-type{ margin-top:12px; }
   .rrow .rl{ color:var(--sub); font-weight:600; }
   .rrow .rv{ font-weight:800; color:var(--ink); }
   .rnote{ font-size:10.5px; color:var(--faint); margin-top:8px; line-height:1.4; }
   .result.empty .body{ padding:20px 16px; color:var(--faint); font-size:13px; text-align:center; font-weight:600; }
 
-  /* タグ */
   .tag{ display:inline-block; font-size:9px; font-weight:900; padding:2px 6px; border-radius:5px; letter-spacing:.05em; vertical-align:1.5px; }
   .tag.incl{ background:var(--incl-bg); color:var(--incl); } .tag.excl{ background:var(--excl-bg); color:var(--excl); }
 
   .add-btn{ width:100%; margin-top:16px; padding:16px; border:none; border-radius:14px; background:var(--ink); color:#fff; font-size:15px; font-weight:800; letter-spacing:.04em; }
-  .add-btn:disabled{ background:#d8d0c2; color:#fff; }
+  .add-btn:disabled{ background:#d8d0c2; }
   .add-btn:active:not(:disabled){ transform:scale(.98); }
   .meta-in{ margin-top:14px; }
   .meta-in input{ width:100%; padding:12px 14px; border:1.5px solid var(--line2); border-radius:11px; font-size:14px; background:#fff; outline:none; }
   .meta-in input:focus{ border-color:var(--gold); }
   .meta-in input+input{ margin-top:8px; }
 
-  /* 一覧 */
   .list-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:6px; }
   .list-head .cnt{ font-size:11px; color:var(--faint); font-weight:700; }
   .entry{ display:flex; align-items:center; gap:11px; padding:13px 2px; border-bottom:1px solid var(--line); }
   .entry:last-child{ border-bottom:none; }
-  .e-badge{ font-size:10px; font-weight:800; padding:4px 8px; border-radius:7px; background:var(--gold-soft); color:var(--gold-d); white-space:nowrap; letter-spacing:.02em; }
+  .e-badge{ font-size:10px; font-weight:800; padding:4px 8px; border-radius:7px; background:var(--gold-soft); color:var(--gold-d); white-space:nowrap; }
   .e-badge.product{ background:var(--incl-bg); color:var(--incl); }
   .e-body{ flex:1; min-width:0; }
   .e-name{ font-size:15px; font-weight:800; }
@@ -110,8 +104,8 @@
   .mini.del{ color:var(--danger); border-color:#f0d5d3; }
   .empty{ text-align:center; color:var(--faint); padding:26px 0; font-size:13px; font-weight:600; }
 
-  /* フッター合計 */
-  .totals{ position:fixed; bottom:0; left:0; right:0; z-index:40; background:#1c1a17; padding:10px 14px 13px; }
+  .totals{ position:fixed; bottom:0; left:0; right:0; z-index:40; background:#1c1a17; padding:10px 14px 13px; transition:transform .18s; }
+  .totals.hide{ transform:translateY(110%); }
   .t-label{ font-size:9px; color:#8c8272; font-weight:800; letter-spacing:.16em; margin-bottom:7px; }
   .t-row{ display:flex; gap:9px; }
   .t-cell{ flex:1; background:#26231e; border-radius:12px; padding:9px 6px; text-align:center; }
@@ -120,10 +114,9 @@
   .t-cell .a .yy{ font-size:11px; }
   .t-foot{ font-size:10px; color:#8c8272; text-align:right; margin-top:7px; font-weight:600; }
 
-  /* モーダル */
   .modal-bg{ position:fixed; inset:0; background:rgba(28,26,23,.5); z-index:200; display:flex; align-items:flex-end; justify-content:center; }
   .modal-bg.hidden{ display:none; }
-  .modal{ background:var(--bg); width:100%; max-width:600px; border-radius:22px 22px 0 0; padding:20px 16px 30px; max-height:90vh; overflow-y:auto; }
+  .modal{ background:var(--bg); width:100%; max-width:600px; border-radius:22px 22px 0 0; padding:20px 16px 30px; max-height:92vh; overflow-y:auto; }
   .modal-grip{ width:40px; height:4px; border-radius:2px; background:var(--line2); margin:0 auto 14px; }
   .modal-t{ font-size:17px; font-weight:800; margin-bottom:14px; text-align:center; }
   .ghost-btn{ width:100%; margin-top:9px; padding:14px; border:none; border-radius:13px; background:transparent; color:var(--sub); font-size:14px; font-weight:700; }
@@ -144,18 +137,13 @@
 </header>
 
 <div class="wrap">
-  <!-- 入力 -->
   <div class="card">
     <div class="sec-label">売上を追加</div>
     <div class="chips" id="catRow"></div>
-
     <div class="field-sub">担当スタッフ（誰につく売上か）</div>
     <div class="chips" id="staffRow"></div>
-
     <div id="fieldArea"></div>
-
     <div class="result empty" id="result"><div class="body">金額を入力すると自動で計算します</div></div>
-
     <div class="meta-in">
       <input id="f-customer" type="text" placeholder="顧客名（任意・手入力）">
       <input id="f-note" type="text" placeholder="メモ（任意）">
@@ -163,21 +151,18 @@
     <button class="add-btn" id="addBtn" onclick="addEntry()">この売上を追加</button>
   </div>
 
-  <!-- 一覧 -->
   <div class="card">
     <div class="list-head"><div class="sec-label" style="margin:0;">本日の記入</div><div class="cnt" id="listCnt"></div></div>
     <div id="list"></div>
   </div>
 </div>
 
-<!-- 合計 -->
-<div class="totals">
+<div class="totals" id="totals">
   <div class="t-label">スタッフ別 施術売上（税抜）</div>
   <div class="t-row" id="totalsRow"></div>
   <div class="t-foot" id="prodTotal"></div>
 </div>
 
-<!-- 編集 -->
 <div class="modal-bg hidden" id="editModal" onclick="if(event.target===this)closeEdit()">
   <div class="modal">
     <div class="modal-grip"></div>
@@ -201,7 +186,6 @@
 const SUPABASE_URL = 'https://lheojchyrxjlagxfbgjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_sV418nh9Akoc0EnxchRU4g_H2FFAa-4';
 
-// 業務日報の現役3人（リンション退職・敏絵=先生は除外）。スタッフ変動時はここを編集。
 const STAFF = [
   { id:'s1', name:'峯 琴音',     short:'琴音' },
   { id:'s9', name:'朝倉 万紀子', short:'朝倉' },
@@ -209,35 +193,38 @@ const STAFF = [
 ];
 const staffName = id => (STAFF.find(s=>s.id===id)||{}).short || id;
 
-// 売上種別。manual=税込/税抜トグルで手動直接入力できる
+// modes: auto=自動計算 / incl=税込入力 / excl=税抜直接入力。 auto: per=1回按分, contract=70%。 needsCount=総回数要。 rate=軽減税率選択可
 const CATS = [
-  { code:'teigaku',         label:'定額',        kind:'treatment', course:false, manual:true },
-  { code:'course_use',      label:'コース消化',  kind:'treatment', course:true },
-  { code:'course_contract', label:'新規契約70%', kind:'treatment', course:true, contract:true },
-  { code:'tanpatsu',        label:'単発・手動',  kind:'treatment', course:false, manual:true },
-  { code:'product',         label:'商品',        kind:'product',   course:false, manual:true },
+  { code:'teigaku',         label:'定額',        kind:'treatment', modes:['incl','excl'] },
+  { code:'course_use',      label:'コース消化',  kind:'treatment', modes:['auto','incl','excl'], auto:'per', needsCount:true },
+  { code:'course_contract', label:'新規契約70%', kind:'treatment', modes:['auto','incl','excl'], auto:'contract' },
+  { code:'tanpatsu',        label:'単発・手動',  kind:'treatment', modes:['incl','excl'] },
+  { code:'product',         label:'商品',        kind:'product',   modes:['incl','excl'], rate:true },
 ];
 const catOf = code => CATS.find(c=>c.code===code);
 const catLabel = code => (catOf(code)||{}).label || code;
+const defaultMode = code => catOf(code).modes[0];
 
-// ================= 計算（税込→税抜） =================
-function taxExcl(t){ return Math.round((t||0)/1.1); }
+// ================= 計算 =================
+function taxExcl(t, rate){ rate=rate||10; return Math.round((t||0)/(1+rate/100)); }
 function coursePer(t,n){ return (!n||n<=0)?0:Math.round((t||0)/1.1*0.3/n); }
 function contract70(t){ return Math.round((t||0)/1.1*0.7); }
 const yen = n => (n||0).toLocaleString('ja-JP');
 const yenH = n => `<span class="yy">¥</span>${yen(n)}`;
 
-// 入力から「計上する税抜金額」を算出（mode: incl=税込入力 / excl=税抜を直接手入力）
-function calcAmount(code, amount, total, mode){
+// 計上する税抜金額
+function calcAmount(code, amount, total, mode, rate){
   const c=catOf(code); amount=Number(amount)||0; total=Number(total)||0;
-  if(c.contract) return contract70(amount);
-  if(c.code==='course_use') return coursePer(amount, total);
-  return mode==='excl' ? Math.round(amount) : taxExcl(amount);
+  if(mode==='excl') return Math.round(amount);
+  if(mode==='incl') return taxExcl(amount, c.rate?rate:10);
+  if(c.auto==='contract') return contract70(amount);
+  if(c.auto==='per') return coursePer(amount, total);
+  return taxExcl(amount);
 }
-// 保存する税込値（listの「税込」表示用）
-function inclOf(code, amount, mode){
+// 保存する税込値（list表示用）
+function inclOf(code, amount, mode, rate){
   amount=Number(amount)||0; const c=catOf(code);
-  if(c.manual && mode==='excl') return Math.round(amount*1.1);
+  if(mode==='excl') return Math.round(amount*(1+(c.rate?rate:10)/100));
   return amount;
 }
 
@@ -248,15 +235,28 @@ async function sbGet(t,q=''){ try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/
 async function sbInsert(t,d){ sync(true); try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}`,{method:'POST',headers:{...getSbHeaders('application/json'),Prefer:'return=representation'},body:JSON.stringify(d)}); if(!r.ok)throw new Error(await r.text()); return await r.json(); }catch(e){ alert('保存に失敗しました\n'+e.message); return null; }finally{ sync(false); } }
 async function sbPatch(t,q,d){ sync(true); try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}?${q}`,{method:'PATCH',headers:{...getSbHeaders('application/json'),Prefer:'return=minimal'},body:JSON.stringify(d)}); if(!r.ok)throw new Error(await r.text()); return true; }catch(e){ alert('更新に失敗しました\n'+e.message); return false; }finally{ sync(false); } }
 async function sbDelete(t,q){ sync(true); try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}?${q}`,{method:'DELETE',headers:getSbHeaders()}); if(!r.ok)throw 0; return true; }catch(e){ return false; }finally{ sync(false); } }
-
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') loadDay(); });
+
+// ================= キーボード対策：入力中は固定フッターを隠す =================
+document.addEventListener('focusin', e=>{
+  if(e.target.tagName==='INPUT' && e.target.type!=='date'){
+    document.getElementById('totals').classList.add('hide');
+    document.body.classList.add('kbd');
+    setTimeout(()=>{ try{ e.target.scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){}} ,120);
+  }
+});
+document.addEventListener('focusout', e=>{
+  if(e.target.tagName==='INPUT'){
+    setTimeout(()=>{ if(!(document.activeElement && document.activeElement.tagName==='INPUT')){ document.getElementById('totals').classList.remove('hide'); document.body.classList.remove('kbd'); } },200);
+  }
+});
 
 // ================= 状態 =================
 const DOW=['日','月','火','水','木','金','土'];
 function dateKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 let curDate = dateKey(new Date());
 let entries = [];
-let form = { cat:'teigaku', staff:null, amount:'', total:'', mode:'incl' };
+let form = { cat:'teigaku', staff:null, amount:'', total:'', mode:'incl', rate:10 };
 
 function setDow(){
   const [y,m,dd]=curDate.split('-').map(Number); const w=new Date(y,m-1,dd).getDay();
@@ -267,60 +267,63 @@ function onDateChange(){ curDate=document.getElementById('date').value; setDow()
 // ================= フォーム =================
 function renderCatRow(){ document.getElementById('catRow').innerHTML = CATS.map(c=>`<div class="chip ${c.code===form.cat?'on':''}" onclick="pickCat('${c.code}')">${c.label}</div>`).join(''); }
 function renderStaffRow(){ document.getElementById('staffRow').innerHTML = STAFF.map(s=>`<div class="chip staff-chip ${s.id===form.staff?'on':''}" onclick="pickStaff('${s.id}')">${s.short}</div>`).join(''); }
-function pickCat(code){ form.cat=code; renderCatRow(); renderFields(); updateResult(); updateAddBtn(); }
+function pickCat(code){ form.cat=code; form.mode=defaultMode(code); renderCatRow(); renderFields(); updateResult(); updateAddBtn(); }
 function pickStaff(id){ form.staff=(form.staff===id?null:id); renderStaffRow(); updateAddBtn(); }
-function setMode(m){ form.mode=m; renderFields(); updateResult(); }
+function setMode(m){ form.mode=m; renderFields(); updateResult(); updateAddBtn(); }
+function setRate(r){ form.rate=r; renderFields(); updateResult(); }
 
-function renderFields(){
-  const c=catOf(form.cat);
-  let html='';
-  if(c.manual){
-    html += `<div class="field-sub">金額の入力方法</div>
-      <div class="taxtog">
-        <button class="incl ${form.mode==='incl'?'on':''}" onclick="setMode('incl')">税込で入力</button>
-        <button class="excl ${form.mode==='excl'?'on':''}" onclick="setMode('excl')">税抜で直接入力</button>
-      </div>`;
+function modeLabel(m){ return m==='auto'?'自動計算':(m==='incl'?'税込入力':'税抜直接'); }
+function modeCls(m){ return m==='auto'?'auto':(m==='incl'?'incl':'excl'); }
+
+function fieldsHtml(prefix, st){
+  const c=catOf(st.cat); let html='';
+  html += `<div class="field-sub">${c.course?'計算方法':'金額の入力方法'}</div><div class="taxtog">`
+    + c.modes.map(m=>`<button class="${modeCls(m)} ${st.mode===m?'on':''}" onclick="${prefix}SetMode('${m}')">${modeLabel(m)}</button>`).join('')
+    + `</div>`;
+  if(c.rate && st.mode==='incl'){
+    html += `<div class="field-sub">消費税率（インナーケア・水など食品は8%）</div><div class="taxtog">`
+      + [10,8].map(r=>`<button class="rate ${st.rate===r?'on':''}" onclick="${prefix}SetRate(${r})">${r}%</button>`).join('')
+      + `</div>`;
   }
-  const isExcl = c.manual && form.mode==='excl';
-  const priceLbl = c.contract||c.code==='course_use' ? 'コース購入価格' : (c.kind==='product'?'商品金額':'金額');
-  const tag = isExcl ? '<span class="tag excl">税抜</span>' : '<span class="tag incl">税込</span>';
+  const auto = st.mode==='auto', isExcl = st.mode==='excl';
+  const tag = isExcl?'<span class="tag excl">税抜</span>':'<span class="tag incl">税込</span>';
+  const priceLbl = auto?'コース購入価格':(c.kind==='product'?'商品金額':'金額');
   html += `<div class="field-sub">${tag} ${priceLbl}（${isExcl?'税抜':'税込'}）</div>`;
-  if(c.course){
-    html += `<div class="two">
-      <div class="money"><span class="cur">¥</span><input class="fi" id="f-amount" type="number" inputmode="numeric" placeholder="0" oninput="onInput()"></div>
-      <div class="cnt"><div class="lbl">総回数</div><input class="fi small" id="f-total" type="number" inputmode="numeric" placeholder="30" oninput="onInput()"></div>
-    </div>`;
+  if(c.needsCount && auto){
+    html += `<div class="two"><div class="money"><span class="cur">¥</span><input class="fi" id="${prefix}-amount" type="number" inputmode="numeric" placeholder="0" oninput="${prefix}Input()"></div>`
+      + `<div class="cnt"><div class="lbl">総回数</div><input class="fi small" id="${prefix}-total" type="number" inputmode="numeric" placeholder="30" oninput="${prefix}Input()"></div></div>`;
   } else {
-    html += `<div class="money"><span class="cur">¥</span><input class="fi" id="f-amount" type="number" inputmode="numeric" placeholder="0" oninput="onInput()"></div>`;
+    html += `<div class="money"><span class="cur">¥</span><input class="fi" id="${prefix}-amount" type="number" inputmode="numeric" placeholder="0" oninput="${prefix}Input()"></div>`;
   }
-  document.getElementById('fieldArea').innerHTML=html;
-  if(document.getElementById('f-amount')) document.getElementById('f-amount').value=form.amount;
-  if(document.getElementById('f-total')) document.getElementById('f-total').value=form.total;
+  return html;
 }
-function onInput(){ form.amount=document.getElementById('f-amount')?.value||''; form.total=document.getElementById('f-total')?.value||''; updateResult(); updateAddBtn(); }
+function renderFields(){
+  document.getElementById('fieldArea').innerHTML = fieldsHtml('f', form);
+  const a=document.getElementById('f-amount'); if(a) a.value=form.amount;
+  const t=document.getElementById('f-total'); if(t) t.value=form.total;
+}
+function fInput(){ form.amount=document.getElementById('f-amount')?.value||''; form.total=document.getElementById('f-total')?.value||''; updateResult(); updateAddBtn(); }
+function fSetMode(m){ setMode(m); }
+function fSetRate(r){ setRate(r); }
 
-function resultHtml(code, amount, total, mode){
-  const c=catOf(code); amount=Number(amount)||0; total=Number(total)||0;
+function resultHtml(st){
+  const c=catOf(st.cat); const amount=Number(st.amount)||0, total=Number(st.total)||0;
   if(!amount) return {empty:true, html:'金額を入力すると自動で計算します'};
-  const isExcl = c.manual && mode==='excl';
-  const ex = isExcl ? Math.round(amount) : taxExcl(amount);
-  const incl = isExcl ? Math.round(amount*1.1) : amount;
-  let heroK, heroV, rows='', note='';
-  if(c.contract){
-    heroK='契約者の取り分（70%・税抜）'; heroV=contract70(amount);
-    rows += rrow('税込 コース価格', yen(amount), 'incl');
-    rows += rrow('税抜', yen(ex), 'excl');
-    if(total){ note = `残り30% = 1回あたり ¥${yen(coursePer(amount,total))}（税抜）× ${total}回。消化時は「コース消化」で記録`; }
-  } else if(c.code==='course_use'){
+  const auto=st.mode==='auto', isExcl=st.mode==='excl';
+  const ex = calcAmount(st.cat, amount, total, st.mode, st.rate);
+  let heroK, heroV=ex, rows='', note='';
+  if(auto && c.auto==='per'){
     if(!total) return {empty:true, html:'総回数を入力してください'};
-    const per=coursePer(amount,total); heroK='1回あたり 施術売上（税抜）'; heroV=per;
-    rows += rrow('税込 コース価格', yen(amount), 'incl');
-    rows += rrow('税抜', yen(ex), 'excl');
-    note = `検算: 契約70%(¥${yen(contract70(amount))}) + ¥${yen(per)}×${total} = ¥${yen(contract70(amount)+per*total)} ≒ 税抜¥${yen(ex)}`;
+    heroK='1回あたり 施術売上（税抜）';
+    rows += rrow('コース価格', yen(amount), 'incl') + rrow('税抜', yen(taxExcl(amount)), 'excl');
+    note=`検算: 契約70%(¥${yen(contract70(amount))}) + ¥${yen(ex)}×${total} = ¥${yen(contract70(amount)+ex*total)} ≒ 税抜¥${yen(taxExcl(amount))}`;
+  } else if(auto && c.auto==='contract'){
+    heroK='契約者の取り分（70%・税抜）';
+    rows += rrow('コース価格', yen(amount), 'incl') + rrow('税抜', yen(taxExcl(amount)), 'excl');
   } else {
-    heroK = c.kind==='product'?'商品売上（税抜）':'施術売上（税抜）'; heroV=ex;
-    if(isExcl) rows += rrow('税込 目安', yen(incl), 'incl');
-    else rows += rrow('税込 入力額', yen(incl), 'incl');
+    heroK = c.kind==='product'?'商品売上（税抜）':'施術売上（税抜）';
+    if(isExcl) rows += rrow('税込 目安', yen(inclOf(st.cat,amount,st.mode,st.rate)), 'incl');
+    else rows += rrow(`税込 入力額${c.rate?`（${st.rate}%）`:''}`, yen(amount), 'incl');
   }
   return {empty:false, heroK, heroV, rows, note};
 }
@@ -328,24 +331,19 @@ function rrow(l,v,tag){ return `<div class="rrow"><span class="rl"><span class="
 function paintResult(el, r){
   if(r.empty){ el.className='result empty'; el.innerHTML=`<div class="body">${r.html}</div>`; return; }
   el.className='result';
-  el.innerHTML = `<div class="head"><span class="dot"></span><span>自動計算</span></div>
-    <div class="body">
-      <div class="hero"><div class="k">${r.heroK}</div><div class="v num">${yenH(r.heroV)}</div></div>
-      ${r.rows}
-      ${r.note?`<div class="rnote">${r.note}</div>`:''}
-    </div>`;
+  el.innerHTML = `<div class="head"><span class="dot"></span><span>自動計算</span></div><div class="body"><div class="hero"><div class="k">${r.heroK}</div><div class="v num">${yenH(r.heroV)}</div></div>${r.rows}${r.note?`<div class="rnote">${r.note}</div>`:''}</div>`;
 }
-function updateResult(){ paintResult(document.getElementById('result'), resultHtml(form.cat, form.amount, form.total, form.mode)); }
-function updateAddBtn(){ const c=catOf(form.cat); document.getElementById('addBtn').disabled = !(form.staff && Number(form.amount)>0 && (!c.course||Number(form.total)>0)); }
+function updateResult(){ paintResult(document.getElementById('result'), resultHtml(form)); }
+function updateAddBtn(){ const c=catOf(form.cat); const need=c.needsCount&&form.mode==='auto'; document.getElementById('addBtn').disabled = !(form.staff && Number(form.amount)>0 && (!need||Number(form.total)>0)); }
 
 // ================= 追加・一覧・合計 =================
 async function addEntry(){
-  const c=catOf(form.cat); const amount=Number(form.amount)||0; const total=c.course?(Number(form.total)||null):null;
+  const c=catOf(form.cat); const amount=Number(form.amount)||0;
+  const need=c.needsCount&&form.mode==='auto'; const total=need?(Number(form.total)||null):null;
   const rec={ date:curDate, staff_id:form.staff, category:form.cat, kind:c.kind,
-    input_tax_incl: inclOf(form.cat, amount, form.mode), course_total: total,
-    amount_tax_excl: calcAmount(form.cat, amount, total, form.mode),
-    customer:document.getElementById('f-customer').value.trim()||null,
-    note:document.getElementById('f-note').value.trim()||null };
+    input_tax_incl:inclOf(form.cat,amount,form.mode,form.rate), course_total:total,
+    amount_tax_excl:calcAmount(form.cat,amount,total,form.mode,form.rate),
+    customer:document.getElementById('f-customer').value.trim()||null, note:document.getElementById('f-note').value.trim()||null };
   if(await sbInsert('uriage_entries', rec)){
     form.amount=''; form.total='';
     document.getElementById('f-customer').value=''; document.getElementById('f-note').value='';
@@ -363,15 +361,11 @@ function renderList(){
   if(!entries.length){ el.innerHTML='<div class="empty">まだ記入がありません</div>'; return; }
   el.innerHTML = entries.map(e=>{
     const c=catOf(e.category)||{};
-    return `<div class="entry">
-      <span class="e-badge ${c.kind==='product'?'product':''}">${catLabel(e.category)}</span>
-      <div class="e-body">
-        <div class="e-name">${staffName(e.staff_id)}${e.customer?` <span class="cust">${esc(e.customer)}</span>`:''}</div>
-        <div class="e-meta">税込 ¥${yen(e.input_tax_incl)}${e.course_total?` / ${e.course_total}回`:''}${e.note?` ・ ${esc(e.note)}`:''}</div>
-      </div>
+    return `<div class="entry"><span class="e-badge ${c.kind==='product'?'product':''}">${catLabel(e.category)}</span>
+      <div class="e-body"><div class="e-name">${staffName(e.staff_id)}${e.customer?` <span class="cust">${esc(e.customer)}</span>`:''}</div>
+      <div class="e-meta">税込 ¥${yen(e.input_tax_incl)}${e.course_total?` / ${e.course_total}回`:''}${e.note?` ・ ${esc(e.note)}`:''}</div></div>
       <div class="e-amt"><div class="v num">¥${yen(e.amount_tax_excl)}</div><div class="t">税抜</div></div>
-      <div class="e-act"><button class="mini" onclick="openEdit('${e.id}')">編集</button><button class="mini del" onclick="delEntry('${e.id}')">削除</button></div>
-    </div>`;
+      <div class="e-act"><button class="mini" onclick="openEdit('${e.id}')">編集</button><button class="mini del" onclick="delEntry('${e.id}')">削除</button></div></div>`;
   }).join('');
 }
 function renderTotals(){
@@ -388,12 +382,20 @@ async function delEntry(id){
   if(await sbDelete('uriage_entries', `id=eq.${id}`)) loadDay();
 }
 
-// ================= 編集 =================
+// ================= 編集（保存値からmode/rateを逆算して復元） =================
 let ef=null;
+function inferEdit(e){
+  const c=catOf(e.category); const incl=e.input_tax_incl||0, ex=e.amount_tax_excl||0, cnt=e.course_total;
+  if(c.auto==='per' && cnt && coursePer(incl,cnt)===ex) return {mode:'auto', amount:String(incl), total:String(cnt), rate:10};
+  if(c.auto==='contract' && contract70(incl)===ex) return {mode:'auto', amount:String(incl), total:'', rate:10};
+  if(taxExcl(incl,10)===ex) return {mode:'incl', amount:String(incl), total:'', rate:10};
+  if(c.rate && taxExcl(incl,8)===ex) return {mode:'incl', amount:String(incl), total:'', rate:8};
+  return {mode:'excl', amount:String(ex), total:'', rate:10};
+}
 function openEdit(id){
   const e=entries.find(x=>x.id===id); if(!e) return;
-  const c=catOf(e.category);
-  ef={ id, cat:e.category, staff:e.staff_id, amount:String(e.input_tax_incl||''), total:e.course_total?String(e.course_total):'', mode:'incl' };
+  const s=inferEdit(e);
+  ef={ id, cat:e.category, staff:e.staff_id, amount:s.amount, total:s.total, mode:s.mode, rate:s.rate };
   document.getElementById('e-catRow').innerHTML=CATS.map(x=>`<div class="chip ${x.code===ef.cat?'on':''}" onclick="ePickCat('${x.code}')">${x.label}</div>`).join('');
   renderEStaff(); eRenderFields();
   document.getElementById('e-customer').value=e.customer||''; document.getElementById('e-note').value=e.note||'';
@@ -401,31 +403,24 @@ function openEdit(id){
 }
 function renderEStaff(){ document.getElementById('e-staffRow').innerHTML=STAFF.map(s=>`<div class="chip staff-chip ${s.id===ef.staff?'on':''}" onclick="ePickStaff('${s.id}')">${s.short}</div>`).join(''); }
 function closeEdit(){ document.getElementById('editModal').classList.add('hidden'); ef=null; }
-function ePickCat(code){ ef.cat=code; document.getElementById('e-catRow').innerHTML=CATS.map(x=>`<div class="chip ${x.code===ef.cat?'on':''}" onclick="ePickCat('${x.code}')">${x.label}</div>`).join(''); eRenderFields(); }
+function ePickCat(code){ ef.cat=code; ef.mode=defaultMode(code); document.getElementById('e-catRow').innerHTML=CATS.map(x=>`<div class="chip ${x.code===ef.cat?'on':''}" onclick="ePickCat('${x.code}')">${x.label}</div>`).join(''); eRenderFields(); }
 function ePickStaff(id){ ef.staff=ef.staff===id?null:id; renderEStaff(); }
 function eSetMode(m){ ef.mode=m; eRenderFields(); }
+function eSetRate(r){ ef.rate=r; eRenderFields(); }
 function eRenderFields(){
-  const c=catOf(ef.cat); let html='';
-  if(c.manual){ html+=`<div class="field-sub">金額の入力方法</div><div class="taxtog">
-    <button class="incl ${ef.mode==='incl'?'on':''}" onclick="eSetMode('incl')">税込で入力</button>
-    <button class="excl ${ef.mode==='excl'?'on':''}" onclick="eSetMode('excl')">税抜で直接入力</button></div>`; }
-  const isExcl=c.manual&&ef.mode==='excl';
-  const tag=isExcl?'<span class="tag excl">税抜</span>':'<span class="tag incl">税込</span>';
-  html+=`<div class="field-sub">${tag} 金額（${isExcl?'税抜':'税込'}）</div>`;
-  if(c.course){ html+=`<div class="two"><div class="money"><span class="cur">¥</span><input class="fi" id="e-amount" type="number" inputmode="numeric" oninput="eInput()"></div><div class="cnt"><div class="lbl">総回数</div><input class="fi small" id="e-total" type="number" inputmode="numeric" oninput="eInput()"></div></div>`; }
-  else { html+=`<div class="money"><span class="cur">¥</span><input class="fi" id="e-amount" type="number" inputmode="numeric" oninput="eInput()"></div>`; }
-  document.getElementById('e-fieldArea').innerHTML=html;
-  document.getElementById('e-amount').value=ef.amount;
-  if(document.getElementById('e-total')) document.getElementById('e-total').value=ef.total;
+  document.getElementById('e-fieldArea').innerHTML = fieldsHtml('e', ef);
+  const a=document.getElementById('e-amount'); if(a) a.value=ef.amount;
+  const t=document.getElementById('e-total'); if(t) t.value=ef.total;
   eUpdateResult();
 }
 function eInput(){ ef.amount=document.getElementById('e-amount')?.value||''; ef.total=document.getElementById('e-total')?.value||''; eUpdateResult(); }
-function eUpdateResult(){ paintResult(document.getElementById('e-result'), resultHtml(ef.cat, ef.amount, ef.total, ef.mode)); }
+function eUpdateResult(){ paintResult(document.getElementById('e-result'), resultHtml(ef)); }
 async function saveEdit(){
-  const c=catOf(ef.cat); const amount=Number(ef.amount)||0; const total=c.course?(Number(ef.total)||null):null;
-  if(!ef.staff||amount<=0||(c.course&&(!total||total<=0))){ alert('スタッフ・金額（コースは回数も）を入力してください'); return; }
-  const rec={ staff_id:ef.staff, category:ef.cat, kind:c.kind, input_tax_incl:inclOf(ef.cat,amount,ef.mode), course_total:total,
-    amount_tax_excl:calcAmount(ef.cat,amount,total,ef.mode),
+  const c=catOf(ef.cat); const amount=Number(ef.amount)||0;
+  const need=c.needsCount&&ef.mode==='auto'; const total=need?(Number(ef.total)||null):null;
+  if(!ef.staff||amount<=0||(need&&(!total||total<=0))){ alert('スタッフ・金額（コースは回数も）を入力してください'); return; }
+  const rec={ staff_id:ef.staff, category:ef.cat, kind:c.kind, input_tax_incl:inclOf(ef.cat,amount,ef.mode,ef.rate), course_total:total,
+    amount_tax_excl:calcAmount(ef.cat,amount,total,ef.mode,ef.rate),
     customer:document.getElementById('e-customer').value.trim()||null, note:document.getElementById('e-note').value.trim()||null, updated_at:new Date().toISOString() };
   if(await sbPatch('uriage_entries',`id=eq.${ef.id}`,rec)){ closeEdit(); loadDay(); }
 }
