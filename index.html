@@ -3,165 +3,205 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#C4A97D">
+<meta name="theme-color" content="#1c1a17">
 <link rel="manifest" href="manifest.json">
 <title>売上記入票</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   :root{
-    --gold:#C4A97D; --gold-d:#A98C5B; --cream:#FAF7F2; --ink:#2b2620; --sub:#8a8072;
-    --line:#e6ddcf; --card:#fff; --incl:#1565C0; --excl:#2E7D32; --danger:#d9534f;
+    --bg:#f4efe6; --card:#ffffff; --ink:#201c16; --sub:#948a7c; --faint:#b9b0a2;
+    --line:#ece4d6; --line2:#e2d8c6;
+    --gold:#b8935a; --gold-d:#96733f; --gold-soft:#f3ead9;
+    --incl:#2563eb; --incl-bg:#eaf0ff; --excl:#0f9d6b; --excl-bg:#e6f6ef;
+    --danger:#d24b43;
+    --shadow:0 1px 2px rgba(60,45,20,.05), 0 6px 18px rgba(60,45,20,.05);
   }
-  body{ font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif; background:var(--cream); color:var(--ink); font-size:15px; padding-bottom:120px; }
-  .hidden{ display:none !important; }
+  body{ font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;
+    background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5; padding-bottom:118px; -webkit-font-smoothing:antialiased; }
+  .num{ font-variant-numeric:tabular-nums; font-feature-settings:"tnum"; }
 
-  /* ログイン */
-  #login-screen{ position:fixed; inset:0; z-index:9999; background:var(--cream); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; }
-  #login-screen h1{ font-size:20px; color:var(--gold-d); margin-bottom:8px; }
-  #login-screen input{ width:100%; max-width:320px; padding:13px; border:1px solid var(--line); border-radius:10px; font-size:15px; }
-  .login-btn{ width:100%; max-width:320px; padding:13px; border-radius:10px; border:none; background:var(--gold); color:#fff; font-size:15px; font-weight:700; }
-  .login-btn:disabled{ opacity:.5; }
-  #login-error{ color:var(--danger); font-size:13px; min-height:16px; }
-
-  header{ position:sticky; top:0; z-index:50; background:linear-gradient(180deg,#fff,#fbf8f3); border-bottom:1px solid var(--line); padding:10px 14px; }
+  /* ヘッダー */
+  header{ position:sticky; top:0; z-index:50; background:#1c1a17; color:#fff; padding:14px 18px 15px; }
   .h-top{ display:flex; align-items:center; justify-content:space-between; }
-  .h-title{ font-size:17px; font-weight:800; color:var(--gold-d); letter-spacing:.02em; }
-  #sync{ font-size:11px; color:var(--sub); }
-  .date-row{ display:flex; align-items:center; gap:10px; margin-top:8px; }
-  .date-row input[type=date]{ flex:1; padding:10px; border:1.5px solid var(--gold); border-radius:9px; font-size:16px; background:#fff; color:var(--ink); }
-  .dow{ font-size:16px; font-weight:800; min-width:44px; text-align:center; padding:6px 8px; border-radius:8px; background:#fff; border:1px solid var(--line); }
-  .dow.sat{ color:var(--incl); } .dow.sun{ color:var(--danger); }
+  .h-title{ font-size:15px; font-weight:700; letter-spacing:.14em; color:#e9dcc4; }
+  .h-title small{ display:block; font-size:9px; letter-spacing:.32em; color:#8c8272; font-weight:600; margin-top:2px; }
+  #sync{ font-size:10px; color:#8c8272; letter-spacing:.05em; }
+  .date-row{ display:flex; align-items:center; gap:10px; margin-top:13px; background:#26231e; border-radius:12px; padding:6px 8px 6px 14px; }
+  .date-row .dlabel{ font-size:9px; letter-spacing:.28em; color:#8c8272; font-weight:700; }
+  .date-row input[type=date]{ flex:1; border:none; background:transparent; color:#fff; font-size:16px; font-weight:600; outline:none; font-family:inherit; }
+  .dow{ font-size:15px; font-weight:800; min-width:38px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:9px; background:#37332c; color:#e9dcc4; }
+  .dow.sat{ color:#7fb0ff; } .dow.sun{ color:#ff8f88; }
 
-  .wrap{ padding:14px; max-width:640px; margin:0 auto; }
-  .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
-  .card-t{ font-size:13px; font-weight:800; color:var(--sub); margin-bottom:10px; letter-spacing:.03em; }
+  .wrap{ padding:16px 16px 0; max-width:600px; margin:0 auto; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 16px; margin-bottom:16px; box-shadow:var(--shadow); }
+  .sec-label{ font-size:10px; font-weight:800; color:var(--gold-d); letter-spacing:.16em; margin-bottom:12px; }
 
-  .cat-row,.staff-row{ display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
-  .chip{ padding:9px 13px; border-radius:20px; border:1.5px solid var(--line); background:#fff; font-size:14px; font-weight:700; color:var(--sub); }
-  .chip.on{ background:var(--gold); border-color:var(--gold); color:#fff; }
-  .staff-chip.on{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  /* チップ（種別・スタッフ・トグル） */
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ padding:9px 15px; border-radius:11px; border:1.5px solid var(--line2); background:#fff; font-size:14px; font-weight:700; color:var(--sub); transition:.12s; }
+  .chip:active{ transform:scale(.96); }
+  .chip.on{ background:var(--gold); border-color:var(--gold); color:#fff; box-shadow:0 2px 8px rgba(184,147,90,.28); }
+  .staff-chip.on{ background:var(--ink); border-color:var(--ink); color:#fff; box-shadow:0 2px 8px rgba(32,28,22,.25); }
+  .field-sub{ font-size:11px; font-weight:700; color:var(--faint); letter-spacing:.06em; margin:16px 0 8px; }
 
-  label.fl{ display:block; font-size:12px; font-weight:700; color:var(--sub); margin:10px 0 4px; }
-  .tag{ display:inline-block; font-size:10px; font-weight:800; padding:1px 6px; border-radius:5px; margin-right:5px; color:#fff; vertical-align:1px; }
-  .tag.incl{ background:var(--incl); } .tag.excl{ background:var(--excl); }
-  input.fi{ width:100%; padding:12px; border:1px solid var(--line); border-radius:9px; font-size:16px; }
-  .two{ display:flex; gap:10px; } .two>div{ flex:1; }
+  /* 税込/税抜トグル */
+  .taxtog{ display:inline-flex; background:var(--bg); border-radius:10px; padding:3px; gap:2px; margin-bottom:2px; }
+  .taxtog button{ border:none; background:transparent; font-family:inherit; font-size:12px; font-weight:800; letter-spacing:.04em; padding:7px 14px; border-radius:8px; color:var(--sub); }
+  .taxtog button.on.incl{ background:var(--incl); color:#fff; }
+  .taxtog button.on.excl{ background:var(--excl); color:#fff; }
 
-  .preview{ background:#f6f1e7; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:12px; font-size:14px; }
-  .pv-row{ display:flex; justify-content:space-between; align-items:baseline; padding:3px 0; }
-  .pv-row .v{ font-weight:800; }
-  .pv-main{ font-size:15px; }
-  .pv-main .v{ font-size:20px; color:var(--gold-d); }
-  .pv-note{ font-size:11px; color:var(--sub); margin-top:4px; }
+  /* 入力欄 */
+  .money{ position:relative; margin-top:8px; }
+  .money .cur{ position:absolute; left:16px; top:50%; transform:translateY(-50%); font-size:22px; font-weight:700; color:var(--faint); }
+  input.fi{ width:100%; padding:15px 14px 15px 40px; border:1.5px solid var(--line2); border-radius:13px; font-size:22px; font-weight:800; color:var(--ink); background:#fff; outline:none; font-variant-numeric:tabular-nums; }
+  input.fi:focus{ border-color:var(--gold); }
+  input.fi.small{ padding:13px 14px; font-size:16px; font-weight:700; }
+  .two{ display:flex; gap:10px; align-items:flex-end; }
+  .two>.money{ flex:1.6; } .two>.cnt{ flex:1; }
+  .cnt input{ padding-left:14px; }
+  .lbl{ font-size:11px; font-weight:700; color:var(--sub); }
 
-  .btn{ width:100%; padding:13px; border:none; border-radius:10px; font-size:15px; font-weight:800; margin-top:12px; }
-  .btn-add{ background:var(--gold); color:#fff; } .btn-add:disabled{ opacity:.45; }
-  .btn-ghost{ background:#fff; border:1px solid var(--line); color:var(--sub); }
+  /* 計算結果ヒーロー */
+  .result{ margin-top:16px; border-radius:16px; overflow:hidden; border:1px solid var(--line2); }
+  .result .head{ background:var(--gold-soft); padding:8px 14px; display:flex; align-items:center; gap:7px; }
+  .result .head .dot{ width:6px; height:6px; border-radius:50%; background:var(--gold); }
+  .result .head span{ font-size:10px; font-weight:800; letter-spacing:.16em; color:var(--gold-d); }
+  .result .body{ background:#fffdf9; padding:16px; }
+  .hero{ display:flex; align-items:flex-end; justify-content:space-between; }
+  .hero .k{ font-size:12px; font-weight:700; color:var(--sub); padding-bottom:6px; }
+  .hero .k b{ display:block; font-size:15px; color:var(--ink); font-weight:800; }
+  .hero .v{ font-size:34px; font-weight:900; color:var(--gold-d); letter-spacing:-.02em; line-height:1; }
+  .hero .v .yy{ font-size:19px; margin-right:1px; }
+  .rrow{ display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:7px 0; border-top:1px dashed var(--line2); margin-top:12px; }
+  .rrow:first-of-type{ margin-top:12px; }
+  .rrow .rl{ color:var(--sub); font-weight:600; }
+  .rrow .rv{ font-weight:800; color:var(--ink); }
+  .rnote{ font-size:10.5px; color:var(--faint); margin-top:8px; line-height:1.4; }
+  .result.empty .body{ padding:20px 16px; color:var(--faint); font-size:13px; text-align:center; font-weight:600; }
+
+  /* タグ */
+  .tag{ display:inline-block; font-size:9px; font-weight:900; padding:2px 6px; border-radius:5px; letter-spacing:.05em; vertical-align:1.5px; }
+  .tag.incl{ background:var(--incl-bg); color:var(--incl); } .tag.excl{ background:var(--excl-bg); color:var(--excl); }
+
+  .add-btn{ width:100%; margin-top:16px; padding:16px; border:none; border-radius:14px; background:var(--ink); color:#fff; font-size:15px; font-weight:800; letter-spacing:.04em; }
+  .add-btn:disabled{ background:#d8d0c2; color:#fff; }
+  .add-btn:active:not(:disabled){ transform:scale(.98); }
+  .meta-in{ margin-top:14px; }
+  .meta-in input{ width:100%; padding:12px 14px; border:1.5px solid var(--line2); border-radius:11px; font-size:14px; background:#fff; outline:none; }
+  .meta-in input:focus{ border-color:var(--gold); }
+  .meta-in input+input{ margin-top:8px; }
 
   /* 一覧 */
-  .entry{ display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px solid var(--line); }
+  .list-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:6px; }
+  .list-head .cnt{ font-size:11px; color:var(--faint); font-weight:700; }
+  .entry{ display:flex; align-items:center; gap:11px; padding:13px 2px; border-bottom:1px solid var(--line); }
   .entry:last-child{ border-bottom:none; }
-  .e-badge{ font-size:10px; font-weight:800; padding:3px 7px; border-radius:6px; background:#f0e9db; color:var(--gold-d); white-space:nowrap; }
-  .e-badge.product{ background:#e7f0ff; color:var(--incl); }
+  .e-badge{ font-size:10px; font-weight:800; padding:4px 8px; border-radius:7px; background:var(--gold-soft); color:var(--gold-d); white-space:nowrap; letter-spacing:.02em; }
+  .e-badge.product{ background:var(--incl-bg); color:var(--incl); }
   .e-body{ flex:1; min-width:0; }
-  .e-line1{ font-size:14px; font-weight:700; }
-  .e-line2{ font-size:11px; color:var(--sub); margin-top:2px; }
+  .e-name{ font-size:15px; font-weight:800; }
+  .e-name .cust{ font-weight:600; color:var(--sub); font-size:13px; }
+  .e-meta{ font-size:11px; color:var(--faint); margin-top:2px; }
   .e-amt{ text-align:right; white-space:nowrap; }
-  .e-amt .excl{ font-size:16px; font-weight:800; color:var(--excl); }
-  .e-amt .incl{ font-size:10px; color:var(--sub); }
-  .e-act{ display:flex; flex-direction:column; gap:4px; }
-  .mini{ font-size:11px; padding:4px 8px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--sub); }
-  .mini.del{ color:var(--danger); border-color:#f0d0cf; }
-  .empty{ text-align:center; color:var(--sub); padding:20px; font-size:13px; }
+  .e-amt .v{ font-size:17px; font-weight:900; color:var(--excl); font-variant-numeric:tabular-nums; }
+  .e-amt .t{ font-size:9px; color:var(--faint); font-weight:700; }
+  .e-act{ display:flex; flex-direction:column; gap:5px; }
+  .mini{ font-size:11px; font-weight:700; padding:5px 10px; border-radius:8px; border:1px solid var(--line2); background:#fff; color:var(--sub); }
+  .mini.del{ color:var(--danger); border-color:#f0d5d3; }
+  .empty{ text-align:center; color:var(--faint); padding:26px 0; font-size:13px; font-weight:600; }
 
   /* フッター合計 */
-  .totals{ position:fixed; bottom:0; left:0; right:0; z-index:40; background:#fff; border-top:1px solid var(--line); padding:9px 12px; box-shadow:0 -2px 8px rgba(0,0,0,.05); }
-  .t-title{ font-size:10px; color:var(--sub); font-weight:700; margin-bottom:4px; }
-  .t-staff{ display:flex; gap:8px; overflow-x:auto; }
-  .t-cell{ flex:1; min-width:90px; background:var(--cream); border:1px solid var(--line); border-radius:9px; padding:7px 9px; text-align:center; }
-  .t-cell .n{ font-size:11px; color:var(--sub); font-weight:700; }
-  .t-cell .a{ font-size:17px; font-weight:800; color:var(--excl); }
-  .t-cell.prod .a{ color:var(--incl); }
-  .t-foot{ font-size:10px; color:var(--sub); text-align:right; margin-top:3px; }
+  .totals{ position:fixed; bottom:0; left:0; right:0; z-index:40; background:#1c1a17; padding:10px 14px 13px; }
+  .t-label{ font-size:9px; color:#8c8272; font-weight:800; letter-spacing:.16em; margin-bottom:7px; }
+  .t-row{ display:flex; gap:9px; }
+  .t-cell{ flex:1; background:#26231e; border-radius:12px; padding:9px 6px; text-align:center; }
+  .t-cell .n{ font-size:10px; color:#a89e8c; font-weight:700; margin-bottom:3px; }
+  .t-cell .a{ font-size:18px; font-weight:900; color:#e9dcc4; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .t-cell .a .yy{ font-size:11px; }
+  .t-foot{ font-size:10px; color:#8c8272; text-align:right; margin-top:7px; font-weight:600; }
 
-  .modal-bg{ position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:200; display:flex; align-items:flex-end; justify-content:center; }
+  /* モーダル */
+  .modal-bg{ position:fixed; inset:0; background:rgba(28,26,23,.5); z-index:200; display:flex; align-items:flex-end; justify-content:center; }
   .modal-bg.hidden{ display:none; }
-  .modal{ background:#fff; width:100%; max-width:640px; border-radius:16px 16px 0 0; padding:18px 16px 26px; max-height:88vh; overflow-y:auto; }
-  .modal-t{ font-size:16px; font-weight:800; margin-bottom:6px; }
+  .modal{ background:var(--bg); width:100%; max-width:600px; border-radius:22px 22px 0 0; padding:20px 16px 30px; max-height:90vh; overflow-y:auto; }
+  .modal-grip{ width:40px; height:4px; border-radius:2px; background:var(--line2); margin:0 auto 14px; }
+  .modal-t{ font-size:17px; font-weight:800; margin-bottom:14px; text-align:center; }
+  .ghost-btn{ width:100%; margin-top:9px; padding:14px; border:none; border-radius:13px; background:transparent; color:var(--sub); font-size:14px; font-weight:700; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="h-top">
-    <div class="h-title">売上記入票</div>
+    <div class="h-title">売上記入票<small>GRANCENOTE</small></div>
     <div id="sync"></div>
   </div>
   <div class="date-row">
+    <span class="dlabel">DATE</span>
     <input type="date" id="date" onchange="onDateChange()">
     <div class="dow" id="dow">—</div>
   </div>
 </header>
 
 <div class="wrap">
-  <!-- 入力フォーム -->
+  <!-- 入力 -->
   <div class="card">
-    <div class="card-t">売上を追加</div>
-    <div class="cat-row" id="catRow"></div>
-    <div id="staffLabel" class="card-t" style="margin-bottom:6px;">担当スタッフ（誰につく売上か）</div>
-    <div class="staff-row" id="staffRow"></div>
+    <div class="sec-label">売上を追加</div>
+    <div class="chips" id="catRow"></div>
+
+    <div class="field-sub">担当スタッフ（誰につく売上か）</div>
+    <div class="chips" id="staffRow"></div>
 
     <div id="fieldArea"></div>
 
-    <label class="fl">顧客名（任意・手入力）</label>
-    <input class="fi" id="f-customer" type="text" placeholder="例）山田さん">
-    <label class="fl">メモ（任意）</label>
-    <input class="fi" id="f-note" type="text" placeholder="">
+    <div class="result empty" id="result"><div class="body">金額を入力すると自動で計算します</div></div>
 
-    <div class="preview" id="preview"></div>
-    <button class="btn btn-add" id="addBtn" onclick="addEntry()">＋ この売上を追加</button>
+    <div class="meta-in">
+      <input id="f-customer" type="text" placeholder="顧客名（任意・手入力）">
+      <input id="f-note" type="text" placeholder="メモ（任意）">
+    </div>
+    <button class="add-btn" id="addBtn" onclick="addEntry()">この売上を追加</button>
   </div>
 
-  <!-- 当日の一覧 -->
+  <!-- 一覧 -->
   <div class="card">
-    <div class="card-t" id="listTitle">本日の記入</div>
+    <div class="list-head"><div class="sec-label" style="margin:0;">本日の記入</div><div class="cnt" id="listCnt"></div></div>
     <div id="list"></div>
   </div>
 </div>
 
-<!-- スタッフ別合計 -->
+<!-- 合計 -->
 <div class="totals">
-  <div class="t-title">スタッフ別 施術売上合計（税抜）</div>
-  <div class="t-staff" id="totalsRow"></div>
+  <div class="t-label">スタッフ別 施術売上（税抜）</div>
+  <div class="t-row" id="totalsRow"></div>
   <div class="t-foot" id="prodTotal"></div>
 </div>
 
-<!-- 編集モーダル -->
+<!-- 編集 -->
 <div class="modal-bg hidden" id="editModal" onclick="if(event.target===this)closeEdit()">
   <div class="modal">
+    <div class="modal-grip"></div>
     <div class="modal-t">売上を編集</div>
-    <div class="cat-row" id="e-catRow"></div>
-    <div class="card-t" style="margin:2px 0 6px;">担当スタッフ</div>
-    <div class="staff-row" id="e-staffRow"></div>
+    <div class="chips" id="e-catRow"></div>
+    <div class="field-sub">担当スタッフ</div>
+    <div class="chips" id="e-staffRow"></div>
     <div id="e-fieldArea"></div>
-    <label class="fl">顧客名</label>
-    <input class="fi" id="e-customer" type="text">
-    <label class="fl">メモ</label>
-    <input class="fi" id="e-note" type="text">
-    <div class="preview" id="e-preview"></div>
-    <button class="btn btn-add" onclick="saveEdit()">保存する</button>
-    <button class="btn btn-ghost" onclick="closeEdit()">キャンセル</button>
+    <div class="result empty" id="e-result"><div class="body">—</div></div>
+    <div class="meta-in">
+      <input id="e-customer" type="text" placeholder="顧客名">
+      <input id="e-note" type="text" placeholder="メモ">
+    </div>
+    <button class="add-btn" onclick="saveEdit()">保存する</button>
+    <button class="ghost-btn" onclick="closeEdit()">キャンセル</button>
   </div>
 </div>
 
 <script>
 // ================= 設定 =================
-// ログイン不要（anon許可のRLS）。REST APIを直接叩く。
 const SUPABASE_URL = 'https://lheojchyrxjlagxfbgjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_sV418nh9Akoc0EnxchRU4g_H2FFAa-4';
 
 // 業務日報の現役3人（リンション退職・敏絵=先生は除外）。スタッフ変動時はここを編集。
-// idはyoyaku_staffと揃えて将来連携しやすくしている。
 const STAFF = [
   { id:'s1', name:'峯 琴音',     short:'琴音' },
   { id:'s9', name:'朝倉 万紀子', short:'朝倉' },
@@ -169,254 +209,234 @@ const STAFF = [
 ];
 const staffName = id => (STAFF.find(s=>s.id===id)||{}).short || id;
 
-// 売上種別
+// 売上種別。manual=税込/税抜トグルで手動直接入力できる
 const CATS = [
-  { code:'teigaku',         label:'定額',        kind:'treatment', course:false },
-  { code:'course_use',      label:'コース消化',  kind:'treatment', course:true  },
+  { code:'teigaku',         label:'定額',        kind:'treatment', course:false, manual:true },
+  { code:'course_use',      label:'コース消化',  kind:'treatment', course:true },
   { code:'course_contract', label:'新規契約70%', kind:'treatment', course:true, contract:true },
-  { code:'tanpatsu',        label:'単発施術',    kind:'treatment', course:false },
-  { code:'product',         label:'商品',        kind:'product',   course:false },
+  { code:'tanpatsu',        label:'単発・手動',  kind:'treatment', course:false, manual:true },
+  { code:'product',         label:'商品',        kind:'product',   course:false, manual:true },
 ];
 const catOf = code => CATS.find(c=>c.code===code);
 const catLabel = code => (catOf(code)||{}).label || code;
 
-// ================= 計算（すべて入力は税込、出力は税抜） =================
-function taxExcl(taxIncl){ return Math.round((taxIncl||0) / 1.1); }              // 税抜
-function coursePer(taxIncl, total){                                              // コース1回単価（税抜）
-  if(!total || total<=0) return 0;
-  return Math.round((taxIncl||0) / 1.1 * 0.3 / total);
-}
-function contract70(taxIncl){ return Math.round((taxIncl||0) / 1.1 * 0.7); }     // 契約者70%（税抜）
-const yen = n => '¥' + (n||0).toLocaleString('ja-JP');
+// ================= 計算（税込→税抜） =================
+function taxExcl(t){ return Math.round((t||0)/1.1); }
+function coursePer(t,n){ return (!n||n<=0)?0:Math.round((t||0)/1.1*0.3/n); }
+function contract70(t){ return Math.round((t||0)/1.1*0.7); }
+const yen = n => (n||0).toLocaleString('ja-JP');
+const yenH = n => `<span class="yy">¥</span>${yen(n)}`;
 
-// この種別・入力から「計上する税抜金額(amount_tax_excl)」を算出
-function calcAmount(code, taxIncl, total){
-  const c = catOf(code);
-  if(!c) return 0;
-  if(c.contract)         return contract70(taxIncl);   // 新規契約70%
-  if(c.code==='course_use') return coursePer(taxIncl, total); // コース1回
-  return taxExcl(taxIncl);                              // 定額・単発・商品
+// 入力から「計上する税抜金額」を算出（mode: incl=税込入力 / excl=税抜を直接手入力）
+function calcAmount(code, amount, total, mode){
+  const c=catOf(code); amount=Number(amount)||0; total=Number(total)||0;
+  if(c.contract) return contract70(amount);
+  if(c.code==='course_use') return coursePer(amount, total);
+  return mode==='excl' ? Math.round(amount) : taxExcl(amount);
+}
+// 保存する税込値（listの「税込」表示用）
+function inclOf(code, amount, mode){
+  amount=Number(amount)||0; const c=catOf(code);
+  if(c.manual && mode==='excl') return Math.round(amount*1.1);
+  return amount;
 }
 
-// ================= Supabase ヘルパー =================
+// ================= Supabase =================
 function getSbHeaders(ct){ const h={ apikey:SUPABASE_KEY, Authorization:'Bearer '+SUPABASE_KEY }; if(ct)h['Content-Type']=ct; return h; }
-function sync(on){ document.getElementById('sync').textContent = on ? '同期中…' : ''; }
+function sync(on){ document.getElementById('sync').textContent = on ? '同期中' : ''; }
+async function sbGet(t,q=''){ try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}?${q}`,{headers:getSbHeaders()}); if(!r.ok)throw 0; return await r.json(); }catch(e){ return null; } }
+async function sbInsert(t,d){ sync(true); try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}`,{method:'POST',headers:{...getSbHeaders('application/json'),Prefer:'return=representation'},body:JSON.stringify(d)}); if(!r.ok)throw new Error(await r.text()); return await r.json(); }catch(e){ alert('保存に失敗しました\n'+e.message); return null; }finally{ sync(false); } }
+async function sbPatch(t,q,d){ sync(true); try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}?${q}`,{method:'PATCH',headers:{...getSbHeaders('application/json'),Prefer:'return=minimal'},body:JSON.stringify(d)}); if(!r.ok)throw new Error(await r.text()); return true; }catch(e){ alert('更新に失敗しました\n'+e.message); return false; }finally{ sync(false); } }
+async function sbDelete(t,q){ sync(true); try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}?${q}`,{method:'DELETE',headers:getSbHeaders()}); if(!r.ok)throw 0; return true; }catch(e){ return false; }finally{ sync(false); } }
 
-async function sbGet(table, query=''){
-  try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`,{headers:getSbHeaders()}); if(!r.ok)throw new Error(r.status); return await r.json(); }
-  catch(e){ console.warn('GET',e); return null; }
-}
-async function sbInsert(table, data){
-  sync(true);
-  try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}`,{method:'POST',headers:{...getSbHeaders('application/json'),Prefer:'return=representation'},body:JSON.stringify(data)}); if(!r.ok)throw new Error(`${r.status} ${await r.text()}`); return await r.json(); }
-  catch(e){ console.error('INSERT',e); alert('保存に失敗しました:\n'+e.message); return null; }
-  finally{ sync(false); }
-}
-async function sbPatch(table, query, data){
-  sync(true);
-  try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`,{method:'PATCH',headers:{...getSbHeaders('application/json'),Prefer:'return=minimal'},body:JSON.stringify(data)}); if(!r.ok)throw new Error(`${r.status} ${await r.text()}`); return true; }
-  catch(e){ console.error('PATCH',e); alert('更新に失敗しました:\n'+e.message); return false; }
-  finally{ sync(false); }
-}
-async function sbDelete(table, query){
-  sync(true);
-  try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`,{method:'DELETE',headers:getSbHeaders()}); if(!r.ok)throw new Error(r.status); return true; }
-  catch(e){ console.error('DELETE',e); return false; }
-  finally{ sync(false); }
-}
-
-// ログイン不要。画面復帰時にデータを再取得（他スタッフの入力を反映）。
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') loadDay(); });
 
-// ================= 状態・日付 =================
+// ================= 状態 =================
 const DOW=['日','月','火','水','木','金','土'];
 function dateKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 let curDate = dateKey(new Date());
-let entries = [];       // 当日のエントリ
-let form = { cat:'teigaku', staff:null, taxIncl:'', total:'' };
+let entries = [];
+let form = { cat:'teigaku', staff:null, amount:'', total:'', mode:'incl' };
 
 function setDow(){
-  const [y,m,dd]=curDate.split('-').map(Number);
-  const d=new Date(y,m-1,dd); const w=d.getDay();
-  const el=document.getElementById('dow');
-  el.textContent=DOW[w]; el.className='dow'+(w===6?' sat':w===0?' sun':'');
+  const [y,m,dd]=curDate.split('-').map(Number); const w=new Date(y,m-1,dd).getDay();
+  const el=document.getElementById('dow'); el.textContent=DOW[w]; el.className='dow'+(w===6?' sat':w===0?' sun':'');
 }
 function onDateChange(){ curDate=document.getElementById('date').value; setDow(); loadDay(); }
 
-// ================= フォーム描画 =================
-function renderCatRow(){
-  document.getElementById('catRow').innerHTML = CATS.map(c=>
-    `<div class="chip ${c.code===form.cat?'on':''}" onclick="pickCat('${c.code}')">${c.label}</div>`).join('');
-}
-function renderStaffRow(){
-  document.getElementById('staffRow').innerHTML = STAFF.map(s=>
-    `<div class="chip staff-chip ${s.id===form.staff?'on':''}" onclick="pickStaff('${s.id}')">${s.short}</div>`).join('');
-}
-function pickCat(code){ form.cat=code; renderCatRow(); renderFields(); updatePreview(); }
-function pickStaff(id){ form.staff = (form.staff===id?null:id); renderStaffRow(); updateAddBtn(); }
+// ================= フォーム =================
+function renderCatRow(){ document.getElementById('catRow').innerHTML = CATS.map(c=>`<div class="chip ${c.code===form.cat?'on':''}" onclick="pickCat('${c.code}')">${c.label}</div>`).join(''); }
+function renderStaffRow(){ document.getElementById('staffRow').innerHTML = STAFF.map(s=>`<div class="chip staff-chip ${s.id===form.staff?'on':''}" onclick="pickStaff('${s.id}')">${s.short}</div>`).join(''); }
+function pickCat(code){ form.cat=code; renderCatRow(); renderFields(); updateResult(); updateAddBtn(); }
+function pickStaff(id){ form.staff=(form.staff===id?null:id); renderStaffRow(); updateAddBtn(); }
+function setMode(m){ form.mode=m; renderFields(); updateResult(); }
 
 function renderFields(){
   const c=catOf(form.cat);
-  const priceLabel = c.contract ? 'コース購入価格' : (c.code==='course_use' ? 'コース購入価格' : (c.kind==='product' ? '商品金額' : '金額'));
-  let html = `<label class="fl"><span class="tag incl">税込</span>${priceLabel}（税込）</label>
-    <input class="fi" id="f-taxincl" type="number" inputmode="numeric" placeholder="0" oninput="onFormInput()">`;
+  let html='';
+  if(c.manual){
+    html += `<div class="field-sub">金額の入力方法</div>
+      <div class="taxtog">
+        <button class="incl ${form.mode==='incl'?'on':''}" onclick="setMode('incl')">税込で入力</button>
+        <button class="excl ${form.mode==='excl'?'on':''}" onclick="setMode('excl')">税抜で直接入力</button>
+      </div>`;
+  }
+  const isExcl = c.manual && form.mode==='excl';
+  const priceLbl = c.contract||c.code==='course_use' ? 'コース購入価格' : (c.kind==='product'?'商品金額':'金額');
+  const tag = isExcl ? '<span class="tag excl">税抜</span>' : '<span class="tag incl">税込</span>';
+  html += `<div class="field-sub">${tag} ${priceLbl}（${isExcl?'税抜':'税込'}）</div>`;
   if(c.course){
-    html += `<label class="fl">コース総回数</label>
-      <input class="fi" id="f-total" type="number" inputmode="numeric" placeholder="例）30" oninput="onFormInput()">`;
-  }
-  document.getElementById('fieldArea').innerHTML = html;
-  // 復元
-  if(document.getElementById('f-taxincl')) document.getElementById('f-taxincl').value = form.taxIncl;
-  if(document.getElementById('f-total')) document.getElementById('f-total').value = form.total;
-}
-function onFormInput(){
-  form.taxIncl = document.getElementById('f-taxincl')?.value || '';
-  form.total = document.getElementById('f-total')?.value || '';
-  updatePreview(); updateAddBtn();
-}
-
-function previewHtml(code, taxIncl, total){
-  const c=catOf(code); taxIncl=Number(taxIncl)||0; total=Number(total)||0;
-  if(!taxIncl) return '<div class="pv-note">金額を入力すると自動計算されます</div>';
-  const ex = taxExcl(taxIncl);
-  let rows = `<div class="pv-row"><span><span class="tag incl">税込</span>入力額</span><span class="v">${yen(taxIncl)}</span></div>`;
-  rows += `<div class="pv-row"><span><span class="tag excl">税抜</span>税抜金額</span><span class="v">${yen(ex)}</span></div>`;
-  if(c.contract){
-    const v=contract70(taxIncl);
-    rows += `<div class="pv-row pv-main"><span><span class="tag excl">税抜</span>契約者の取り分（70%）</span><span class="v">${yen(v)}</span></div>`;
-    if(total){ const per=coursePer(taxIncl,total);
-      rows += `<div class="pv-note">※残り30%＝1回あたり ${yen(per)}（税抜）× ${total}回。消化時は「コース消化」で記録</div>`; }
-  } else if(c.code==='course_use'){
-    if(total){ const per=coursePer(taxIncl,total); const chk=contract70(taxIncl)+per*total;
-      rows += `<div class="pv-row pv-main"><span><span class="tag excl">税抜</span>1回あたり施術売上</span><span class="v">${yen(per)}</span></div>`;
-      rows += `<div class="pv-note">検算: 契約70%(${yen(contract70(taxIncl))}) + ${yen(per)}×${total} = ${yen(chk)} ≒ 税抜${yen(ex)}</div>`;
-    } else { rows += `<div class="pv-note">総回数を入力してください</div>`; }
+    html += `<div class="two">
+      <div class="money"><span class="cur">¥</span><input class="fi" id="f-amount" type="number" inputmode="numeric" placeholder="0" oninput="onInput()"></div>
+      <div class="cnt"><div class="lbl">総回数</div><input class="fi small" id="f-total" type="number" inputmode="numeric" placeholder="30" oninput="onInput()"></div>
+    </div>`;
   } else {
-    rows += `<div class="pv-row pv-main"><span><span class="tag excl">税抜</span>${c.kind==='product'?'商品売上':'施術売上'}</span><span class="v">${yen(ex)}</span></div>`;
+    html += `<div class="money"><span class="cur">¥</span><input class="fi" id="f-amount" type="number" inputmode="numeric" placeholder="0" oninput="onInput()"></div>`;
   }
-  return rows;
+  document.getElementById('fieldArea').innerHTML=html;
+  if(document.getElementById('f-amount')) document.getElementById('f-amount').value=form.amount;
+  if(document.getElementById('f-total')) document.getElementById('f-total').value=form.total;
 }
-function updatePreview(){ document.getElementById('preview').innerHTML = previewHtml(form.cat, form.taxIncl, form.total); }
-function updateAddBtn(){
-  const c=catOf(form.cat); const ok = form.staff && Number(form.taxIncl)>0 && (!c.course || Number(form.total)>0);
-  document.getElementById('addBtn').disabled = !ok;
+function onInput(){ form.amount=document.getElementById('f-amount')?.value||''; form.total=document.getElementById('f-total')?.value||''; updateResult(); updateAddBtn(); }
+
+function resultHtml(code, amount, total, mode){
+  const c=catOf(code); amount=Number(amount)||0; total=Number(total)||0;
+  if(!amount) return {empty:true, html:'金額を入力すると自動で計算します'};
+  const isExcl = c.manual && mode==='excl';
+  const ex = isExcl ? Math.round(amount) : taxExcl(amount);
+  const incl = isExcl ? Math.round(amount*1.1) : amount;
+  let heroK, heroV, rows='', note='';
+  if(c.contract){
+    heroK='契約者の取り分（70%）'; heroV=contract70(amount);
+    rows += rrow('税込 コース価格', yen(amount), 'incl');
+    rows += rrow('税抜', yen(ex), 'excl');
+    if(total){ note = `残り30% = 1回あたり ¥${yen(coursePer(amount,total))}（税抜）× ${total}回。消化時は「コース消化」で記録`; }
+  } else if(c.code==='course_use'){
+    if(!total) return {empty:true, html:'総回数を入力してください'};
+    const per=coursePer(amount,total); heroK='1回あたり 施術売上'; heroV=per;
+    rows += rrow('税込 コース価格', yen(amount), 'incl');
+    rows += rrow('税抜', yen(ex), 'excl');
+    note = `検算: 契約70%(¥${yen(contract70(amount))}) + ¥${yen(per)}×${total} = ¥${yen(contract70(amount)+per*total)} ≒ 税抜¥${yen(ex)}`;
+  } else {
+    heroK = c.kind==='product'?'商品売上（税抜）':'施術売上（税抜）'; heroV=ex;
+    if(isExcl) rows += rrow('税込 目安', yen(incl), 'incl');
+    else rows += rrow('税込 入力額', yen(incl), 'incl');
+  }
+  return {empty:false, heroK, heroV, rows, note};
 }
+function rrow(l,v,tag){ return `<div class="rrow"><span class="rl"><span class="tag ${tag}">${tag==='incl'?'税込':'税抜'}</span> ${l}</span><span class="rv num">¥${v}</span></div>`; }
+function paintResult(el, r){
+  if(r.empty){ el.className='result empty'; el.innerHTML=`<div class="body">${r.html}</div>`; return; }
+  el.className='result';
+  el.innerHTML = `<div class="head"><span class="dot"></span><span>自動計算</span></div>
+    <div class="body">
+      <div class="hero"><div class="k">${r.heroK}<b class="tag excl" style="font-size:9px;">税抜</b></div><div class="v num">${yenH(r.heroV)}</div></div>
+      ${r.rows}
+      ${r.note?`<div class="rnote">${r.note}</div>`:''}
+    </div>`;
+}
+function updateResult(){ paintResult(document.getElementById('result'), resultHtml(form.cat, form.amount, form.total, form.mode)); }
+function updateAddBtn(){ const c=catOf(form.cat); document.getElementById('addBtn').disabled = !(form.staff && Number(form.amount)>0 && (!c.course||Number(form.total)>0)); }
 
 // ================= 追加・一覧・合計 =================
 async function addEntry(){
-  const c=catOf(form.cat);
-  const taxIncl=Number(form.taxIncl)||0, total=Number(form.total)||null;
-  const rec={
-    date: curDate, staff_id: form.staff, category: form.cat, kind: c.kind,
-    input_tax_incl: taxIncl, course_total: c.course? total : null,
-    amount_tax_excl: calcAmount(form.cat, taxIncl, total),
-    customer: document.getElementById('f-customer').value.trim() || null,
-    note: document.getElementById('f-note').value.trim() || null,
-  };
-  const res = await sbInsert('uriage_entries', rec);
-  if(res){
-    // フォームの金額系だけリセット（種別・スタッフは連続入力しやすいよう保持）
-    form.taxIncl=''; form.total='';
+  const c=catOf(form.cat); const amount=Number(form.amount)||0; const total=c.course?(Number(form.total)||null):null;
+  const rec={ date:curDate, staff_id:form.staff, category:form.cat, kind:c.kind,
+    input_tax_incl: inclOf(form.cat, amount, form.mode), course_total: total,
+    amount_tax_excl: calcAmount(form.cat, amount, total, form.mode),
+    customer:document.getElementById('f-customer').value.trim()||null,
+    note:document.getElementById('f-note').value.trim()||null };
+  if(await sbInsert('uriage_entries', rec)){
+    form.amount=''; form.total='';
     document.getElementById('f-customer').value=''; document.getElementById('f-note').value='';
-    renderFields(); updatePreview(); updateAddBtn();
-    loadDay();
+    renderFields(); updateResult(); updateAddBtn(); loadDay();
   }
 }
-
 async function loadDay(){
-  document.getElementById('date').value = curDate; setDow();
-  const rows = await sbGet('uriage_entries', `date=eq.${curDate}&order=created_at.asc`);
-  entries = rows || [];
+  document.getElementById('date').value=curDate; setDow();
+  entries = await sbGet('uriage_entries', `date=eq.${curDate}&order=created_at.asc`) || [];
   renderList(); renderTotals();
 }
-
 function renderList(){
   const el=document.getElementById('list');
-  document.getElementById('listTitle').textContent = `本日の記入（${entries.length}件）`;
+  document.getElementById('listCnt').textContent = entries.length?`${entries.length}件`:'';
   if(!entries.length){ el.innerHTML='<div class="empty">まだ記入がありません</div>'; return; }
   el.innerHTML = entries.map(e=>{
     const c=catOf(e.category)||{};
-    const badge = `<span class="e-badge ${c.kind==='product'?'product':''}">${catLabel(e.category)}</span>`;
-    const who = staffName(e.staff_id);
-    const cust = e.customer ? ` ・ ${escapeHtml(e.customer)}` : '';
-    const memo = e.note ? `<div class="e-line2">${escapeHtml(e.note)}</div>` : '';
     return `<div class="entry">
-      ${badge}
+      <span class="e-badge ${c.kind==='product'?'product':''}">${catLabel(e.category)}</span>
       <div class="e-body">
-        <div class="e-line1">${who}${cust}</div>
-        <div class="e-line2">${c.course?`税込${yen(e.input_tax_incl)}${e.course_total?` / ${e.course_total}回`:''}`:`税込${yen(e.input_tax_incl)}`}</div>
-        ${memo}
+        <div class="e-name">${staffName(e.staff_id)}${e.customer?` <span class="cust">${esc(e.customer)}</span>`:''}</div>
+        <div class="e-meta">税込 ¥${yen(e.input_tax_incl)}${e.course_total?` / ${e.course_total}回`:''}${e.note?` ・ ${esc(e.note)}`:''}</div>
       </div>
-      <div class="e-amt"><div class="excl">${yen(e.amount_tax_excl)}</div><div class="incl">税抜</div></div>
-      <div class="e-act">
-        <button class="mini" onclick="openEdit('${e.id}')">編集</button>
-        <button class="mini del" onclick="delEntry('${e.id}')">削除</button>
-      </div>
+      <div class="e-amt"><div class="v num">¥${yen(e.amount_tax_excl)}</div><div class="t">税抜</div></div>
+      <div class="e-act"><button class="mini" onclick="openEdit('${e.id}')">編集</button><button class="mini del" onclick="delEntry('${e.id}')">削除</button></div>
     </div>`;
   }).join('');
 }
-
 function renderTotals(){
-  const row=document.getElementById('totalsRow');
-  row.innerHTML = STAFF.map(s=>{
-    const sum = entries.filter(e=>e.staff_id===s.id && e.kind==='treatment').reduce((a,e)=>a+(e.amount_tax_excl||0),0);
-    return `<div class="t-cell"><div class="n">${s.short}</div><div class="a">${yen(sum)}</div></div>`;
+  document.getElementById('totalsRow').innerHTML = STAFF.map(s=>{
+    const sum=entries.filter(e=>e.staff_id===s.id&&e.kind==='treatment').reduce((a,e)=>a+(e.amount_tax_excl||0),0);
+    return `<div class="t-cell"><div class="n">${s.short}</div><div class="a num">${yenH(sum)}</div></div>`;
   }).join('');
-  const prod = entries.filter(e=>e.kind==='product').reduce((a,e)=>a+(e.amount_tax_excl||0),0);
-  document.getElementById('prodTotal').textContent = `商品売上合計（税抜）: ${yen(prod)}`;
+  const prod=entries.filter(e=>e.kind==='product').reduce((a,e)=>a+(e.amount_tax_excl||0),0);
+  document.getElementById('prodTotal').textContent = `商品売上合計（税抜）  ¥${yen(prod)}`;
 }
-
 async function delEntry(id){
   const e=entries.find(x=>x.id===id); if(!e) return;
-  if(!confirm(`削除しますか？\n${catLabel(e.category)} / ${staffName(e.staff_id)} / ${yen(e.amount_tax_excl)}（税抜）`)) return;
+  if(!confirm(`削除しますか？\n${catLabel(e.category)} / ${staffName(e.staff_id)} / ¥${yen(e.amount_tax_excl)}（税抜）`)) return;
   if(await sbDelete('uriage_entries', `id=eq.${id}`)) loadDay();
 }
 
 // ================= 編集 =================
-let editForm=null;
+let ef=null;
 function openEdit(id){
   const e=entries.find(x=>x.id===id); if(!e) return;
-  editForm={ id, cat:e.category, staff:e.staff_id, taxIncl:String(e.input_tax_incl||''), total:e.course_total?String(e.course_total):'' };
-  document.getElementById('e-catRow').innerHTML = CATS.map(c=>`<div class="chip ${c.code===editForm.cat?'on':''}" onclick="ePickCat('${c.code}')">${c.label}</div>`).join('');
-  document.getElementById('e-staffRow').innerHTML = STAFF.map(s=>`<div class="chip staff-chip ${s.id===editForm.staff?'on':''}" onclick="ePickStaff('${s.id}')">${s.short}</div>`).join('');
-  eRenderFields();
-  document.getElementById('e-customer').value = e.customer||'';
-  document.getElementById('e-note').value = e.note||'';
+  const c=catOf(e.category);
+  ef={ id, cat:e.category, staff:e.staff_id, amount:String(e.input_tax_incl||''), total:e.course_total?String(e.course_total):'', mode:'incl' };
+  document.getElementById('e-catRow').innerHTML=CATS.map(x=>`<div class="chip ${x.code===ef.cat?'on':''}" onclick="ePickCat('${x.code}')">${x.label}</div>`).join('');
+  renderEStaff(); eRenderFields();
+  document.getElementById('e-customer').value=e.customer||''; document.getElementById('e-note').value=e.note||'';
   document.getElementById('editModal').classList.remove('hidden');
 }
-function closeEdit(){ document.getElementById('editModal').classList.add('hidden'); editForm=null; }
-function ePickCat(code){ editForm.cat=code; document.querySelectorAll('#e-catRow .chip').forEach(el=>el.classList.remove('on')); event.target.classList.add('on'); eRenderFields(); eUpdatePreview(); }
-function ePickStaff(id){ editForm.staff = editForm.staff===id?null:id; document.getElementById('e-staffRow').innerHTML = STAFF.map(s=>`<div class="chip staff-chip ${s.id===editForm.staff?'on':''}" onclick="ePickStaff('${s.id}')">${s.short}</div>`).join(''); }
+function renderEStaff(){ document.getElementById('e-staffRow').innerHTML=STAFF.map(s=>`<div class="chip staff-chip ${s.id===ef.staff?'on':''}" onclick="ePickStaff('${s.id}')">${s.short}</div>`).join(''); }
+function closeEdit(){ document.getElementById('editModal').classList.add('hidden'); ef=null; }
+function ePickCat(code){ ef.cat=code; document.getElementById('e-catRow').innerHTML=CATS.map(x=>`<div class="chip ${x.code===ef.cat?'on':''}" onclick="ePickCat('${x.code}')">${x.label}</div>`).join(''); eRenderFields(); }
+function ePickStaff(id){ ef.staff=ef.staff===id?null:id; renderEStaff(); }
+function eSetMode(m){ ef.mode=m; eRenderFields(); }
 function eRenderFields(){
-  const c=catOf(editForm.cat);
-  const priceLabel = c.kind==='product' ? '商品金額' : (c.course ? 'コース購入価格' : '金額');
-  let html=`<label class="fl"><span class="tag incl">税込</span>${priceLabel}（税込）</label><input class="fi" id="e-taxincl" type="number" inputmode="numeric" oninput="eInput()">`;
-  if(c.course) html+=`<label class="fl">コース総回数</label><input class="fi" id="e-total" type="number" inputmode="numeric" oninput="eInput()">`;
+  const c=catOf(ef.cat); let html='';
+  if(c.manual){ html+=`<div class="field-sub">金額の入力方法</div><div class="taxtog">
+    <button class="incl ${ef.mode==='incl'?'on':''}" onclick="eSetMode('incl')">税込で入力</button>
+    <button class="excl ${ef.mode==='excl'?'on':''}" onclick="eSetMode('excl')">税抜で直接入力</button></div>`; }
+  const isExcl=c.manual&&ef.mode==='excl';
+  const tag=isExcl?'<span class="tag excl">税抜</span>':'<span class="tag incl">税込</span>';
+  html+=`<div class="field-sub">${tag} 金額（${isExcl?'税抜':'税込'}）</div>`;
+  if(c.course){ html+=`<div class="two"><div class="money"><span class="cur">¥</span><input class="fi" id="e-amount" type="number" inputmode="numeric" oninput="eInput()"></div><div class="cnt"><div class="lbl">総回数</div><input class="fi small" id="e-total" type="number" inputmode="numeric" oninput="eInput()"></div></div>`; }
+  else { html+=`<div class="money"><span class="cur">¥</span><input class="fi" id="e-amount" type="number" inputmode="numeric" oninput="eInput()"></div>`; }
   document.getElementById('e-fieldArea').innerHTML=html;
-  document.getElementById('e-taxincl').value=editForm.taxIncl;
-  if(document.getElementById('e-total')) document.getElementById('e-total').value=editForm.total;
-  eUpdatePreview();
+  document.getElementById('e-amount').value=ef.amount;
+  if(document.getElementById('e-total')) document.getElementById('e-total').value=ef.total;
+  eUpdateResult();
 }
-function eInput(){ editForm.taxIncl=document.getElementById('e-taxincl')?.value||''; editForm.total=document.getElementById('e-total')?.value||''; eUpdatePreview(); }
-function eUpdatePreview(){ document.getElementById('e-preview').innerHTML = previewHtml(editForm.cat, editForm.taxIncl, editForm.total); }
+function eInput(){ ef.amount=document.getElementById('e-amount')?.value||''; ef.total=document.getElementById('e-total')?.value||''; eUpdateResult(); }
+function eUpdateResult(){ paintResult(document.getElementById('e-result'), resultHtml(ef.cat, ef.amount, ef.total, ef.mode)); }
 async function saveEdit(){
-  const c=catOf(editForm.cat); const taxIncl=Number(editForm.taxIncl)||0, total=Number(editForm.total)||null;
-  if(!editForm.staff || taxIncl<=0 || (c.course && (!total||total<=0))){ alert('スタッフ・金額（コースは回数も）を入力してください'); return; }
-  const rec={ staff_id:editForm.staff, category:editForm.cat, kind:c.kind, input_tax_incl:taxIncl,
-    course_total:c.course?total:null, amount_tax_excl:calcAmount(editForm.cat,taxIncl,total),
-    customer:document.getElementById('e-customer').value.trim()||null, note:document.getElementById('e-note').value.trim()||null,
-    updated_at:new Date().toISOString() };
-  if(await sbPatch('uriage_entries', `id=eq.${editForm.id}`, rec)){ closeEdit(); loadDay(); }
+  const c=catOf(ef.cat); const amount=Number(ef.amount)||0; const total=c.course?(Number(ef.total)||null):null;
+  if(!ef.staff||amount<=0||(c.course&&(!total||total<=0))){ alert('スタッフ・金額（コースは回数も）を入力してください'); return; }
+  const rec={ staff_id:ef.staff, category:ef.cat, kind:c.kind, input_tax_incl:inclOf(ef.cat,amount,ef.mode), course_total:total,
+    amount_tax_excl:calcAmount(ef.cat,amount,total,ef.mode),
+    customer:document.getElementById('e-customer').value.trim()||null, note:document.getElementById('e-note').value.trim()||null, updated_at:new Date().toISOString() };
+  if(await sbPatch('uriage_entries',`id=eq.${ef.id}`,rec)){ closeEdit(); loadDay(); }
 }
 
-// ================= util・初期化 =================
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function esc(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
-(async function init(){
-  document.getElementById('date').value = curDate;
-  renderCatRow(); renderStaffRow(); renderFields(); updatePreview(); updateAddBtn(); setDow();
+(function init(){
+  document.getElementById('date').value=curDate;
+  renderCatRow(); renderStaffRow(); renderFields(); updateResult(); updateAddBtn(); setDow();
   loadDay();
-  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
 </body>
