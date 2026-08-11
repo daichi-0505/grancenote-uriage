@@ -1,6 +1,6 @@
 // 売上記入票 Service Worker
 // 方針: キャッシュしない（常にネットワーク取得）。コード変更時は必ず下のバージョンを上げること。
-const CACHE_NAME = 'uriage-v3';
+const CACHE_NAME = 'uriage-v4';
 
 self.addEventListener('install', e => { self.skipWaiting(); });
 

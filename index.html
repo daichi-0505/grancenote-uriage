@@ -307,13 +307,13 @@ function resultHtml(code, amount, total, mode){
   const incl = isExcl ? Math.round(amount*1.1) : amount;
   let heroK, heroV, rows='', note='';
   if(c.contract){
-    heroK='契約者の取り分（70%）'; heroV=contract70(amount);
+    heroK='契約者の取り分（70%・税抜）'; heroV=contract70(amount);
     rows += rrow('税込 コース価格', yen(amount), 'incl');
     rows += rrow('税抜', yen(ex), 'excl');
     if(total){ note = `残り30% = 1回あたり ¥${yen(coursePer(amount,total))}（税抜）× ${total}回。消化時は「コース消化」で記録`; }
   } else if(c.code==='course_use'){
     if(!total) return {empty:true, html:'総回数を入力してください'};
-    const per=coursePer(amount,total); heroK='1回あたり 施術売上'; heroV=per;
+    const per=coursePer(amount,total); heroK='1回あたり 施術売上（税抜）'; heroV=per;
     rows += rrow('税込 コース価格', yen(amount), 'incl');
     rows += rrow('税抜', yen(ex), 'excl');
     note = `検算: 契約70%(¥${yen(contract70(amount))}) + ¥${yen(per)}×${total} = ¥${yen(contract70(amount)+per*total)} ≒ 税抜¥${yen(ex)}`;
@@ -330,7 +330,7 @@ function paintResult(el, r){
   el.className='result';
   el.innerHTML = `<div class="head"><span class="dot"></span><span>自動計算</span></div>
     <div class="body">
-      <div class="hero"><div class="k">${r.heroK}<b class="tag excl" style="font-size:9px;">税抜</b></div><div class="v num">${yenH(r.heroV)}</div></div>
+      <div class="hero"><div class="k">${r.heroK}</div><div class="v num">${yenH(r.heroV)}</div></div>
       ${r.rows}
       ${r.note?`<div class="rnote">${r.note}</div>`:''}
     </div>`;
