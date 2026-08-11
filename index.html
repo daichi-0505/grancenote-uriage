@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#C4A97D">
 <link rel="manifest" href="manifest.json">
 <title>売上記入票</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   :root{
@@ -93,15 +92,6 @@
 </head>
 <body>
 
-<!-- ログイン -->
-<div id="login-screen">
-  <h1>売上記入票</h1>
-  <input id="login-email" type="email" placeholder="メールアドレス" autocomplete="username">
-  <input id="login-password" type="password" placeholder="パスワード" autocomplete="current-password">
-  <div id="login-error"></div>
-  <button id="login-btn" class="login-btn" onclick="doLogin()">ログイン</button>
-</div>
-
 <header>
   <div class="h-top">
     <div class="h-title">売上記入票</div>
@@ -166,11 +156,9 @@
 
 <script>
 // ================= 設定 =================
+// ログイン不要（anon許可のRLS）。REST APIを直接叩く。
 const SUPABASE_URL = 'https://lheojchyrxjlagxfbgjo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_sV418nh9Akoc0EnxchRU4g_H2FFAa-4';
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let AUTH_TOKEN = null;
-supabaseClient.auth.onAuthStateChange((e, s) => { AUTH_TOKEN = s?.access_token || null; });
 
 // 業務日報の現役3人（リンション退職・敏絵=先生は除外）。スタッフ変動時はここを編集。
 // idはyoyaku_staffと揃えて将来連携しやすくしている。
@@ -211,47 +199,34 @@ function calcAmount(code, taxIncl, total){
 }
 
 // ================= Supabase ヘルパー =================
-function getSbHeaders(ct){ const h={ apikey:SUPABASE_KEY, Authorization:'Bearer '+(AUTH_TOKEN||SUPABASE_KEY) }; if(ct)h['Content-Type']=ct; return h; }
+function getSbHeaders(ct){ const h={ apikey:SUPABASE_KEY, Authorization:'Bearer '+SUPABASE_KEY }; if(ct)h['Content-Type']=ct; return h; }
 function sync(on){ document.getElementById('sync').textContent = on ? '同期中…' : ''; }
-async function refreshSession(){ const {data:{session}} = await supabaseClient.auth.getSession(); if(session){ AUTH_TOKEN=session.access_token; return true;} return false; }
-async function ensureAuth(){ if(!AUTH_TOKEN) await refreshSession(); if(!AUTH_TOKEN){ alert('ログインが切れました。再ログインしてください。'); return false;} return true; }
 
 async function sbGet(table, query=''){
   try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`,{headers:getSbHeaders()}); if(!r.ok)throw new Error(r.status); return await r.json(); }
   catch(e){ console.warn('GET',e); return null; }
 }
 async function sbInsert(table, data){
-  if(!await ensureAuth()) return null; sync(true);
+  sync(true);
   try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}`,{method:'POST',headers:{...getSbHeaders('application/json'),Prefer:'return=representation'},body:JSON.stringify(data)}); if(!r.ok)throw new Error(`${r.status} ${await r.text()}`); return await r.json(); }
   catch(e){ console.error('INSERT',e); alert('保存に失敗しました:\n'+e.message); return null; }
   finally{ sync(false); }
 }
 async function sbPatch(table, query, data){
-  if(!await ensureAuth()) return false; sync(true);
+  sync(true);
   try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`,{method:'PATCH',headers:{...getSbHeaders('application/json'),Prefer:'return=minimal'},body:JSON.stringify(data)}); if(!r.ok)throw new Error(`${r.status} ${await r.text()}`); return true; }
   catch(e){ console.error('PATCH',e); alert('更新に失敗しました:\n'+e.message); return false; }
   finally{ sync(false); }
 }
 async function sbDelete(table, query){
-  if(!await ensureAuth()) return false; sync(true);
+  sync(true);
   try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`,{method:'DELETE',headers:getSbHeaders()}); if(!r.ok)throw new Error(r.status); return true; }
   catch(e){ console.error('DELETE',e); return false; }
   finally{ sync(false); }
 }
 
-// ================= ログイン =================
-async function doLogin(){
-  const email=document.getElementById('login-email').value.trim();
-  const pw=document.getElementById('login-password').value;
-  const err=document.getElementById('login-error'); const btn=document.getElementById('login-btn');
-  err.textContent=''; if(!email||!pw){ err.textContent='入力してください'; return; }
-  btn.disabled=true;
-  const {error}=await supabaseClient.auth.signInWithPassword({email,password:pw});
-  if(error){ err.textContent='メールアドレスまたはパスワードが違います'; btn.disabled=false; return; }
-  document.getElementById('login-screen').classList.add('hidden'); btn.disabled=false;
-  loadDay();
-}
-document.addEventListener('visibilitychange', async ()=>{ if(document.visibilityState==='visible' && AUTH_TOKEN){ await refreshSession(); loadDay(); } });
+// ログイン不要。画面復帰時にデータを再取得（他スタッフの入力を反映）。
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') loadDay(); });
 
 // ================= 状態・日付 =================
 const DOW=['日','月','火','水','木','金','土'];
@@ -440,8 +415,7 @@ function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<'
 (async function init(){
   document.getElementById('date').value = curDate;
   renderCatRow(); renderStaffRow(); renderFields(); updatePreview(); updateAddBtn(); setDow();
-  // 既存セッションがあれば自動ログイン
-  if(await refreshSession()){ document.getElementById('login-screen').classList.add('hidden'); loadDay(); }
+  loadDay();
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 })();
 </script>
