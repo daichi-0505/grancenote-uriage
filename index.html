@@ -229,8 +229,8 @@ const staffName = id => (STAFF.find(s=>s.id===id)||{}).short || id;
 
 const CATS = [
   { code:'teigaku',         label:'定額',        kind:'treatment', modes:['incl','excl'] },
-  { code:'course_use',      label:'コース消化',  kind:'treatment', modes:['auto','incl'], auto:'per', needsCount:true },
-  { code:'course_contract', label:'新規契約70%', kind:'treatment', modes:['auto','incl'], auto:'contract' },
+  { code:'course_use',      label:'コース消化',  kind:'treatment', modes:['auto'], auto:'per', needsCount:true },
+  { code:'course_contract', label:'新規契約70%', kind:'treatment', modes:['auto'], auto:'contract' },
   { code:'tanpatsu',        label:'単発・手動',  kind:'treatment', modes:['incl','excl'] },
   { code:'product',         label:'商品',        kind:'product',   modes:['incl','excl'], rate:true },
 ];
@@ -300,9 +300,11 @@ function modeCls(m){ return m==='auto'?'auto':(m==='incl'?'incl':'excl'); }
 
 function fieldsHtml(prefix, st){
   const c=catOf(st.cat); let html='';
-  html += `<div class="field-sub">${c.course?'計算方法':'金額の入力方法'}</div><div class="taxtog">`
-    + c.modes.map(m=>`<button class="${modeCls(m)} ${st.mode===m?'on':''}" onclick="${prefix}SetMode('${m}')">${modeLabel(m)}</button>`).join('')
-    + `</div>`;
+  if(c.modes.length>1){
+    html += `<div class="field-sub">金額の入力方法</div><div class="taxtog">`
+      + c.modes.map(m=>`<button class="${modeCls(m)} ${st.mode===m?'on':''}" onclick="${prefix}SetMode('${m}')">${modeLabel(m)}</button>`).join('')
+      + `</div>`;
+  }
   if(c.rate && st.mode==='incl'){
     html += `<div class="field-sub">消費税率（インナーケア・水など食品は8%）</div><div class="taxtog">`
       + [10,8].map(r=>`<button class="rate ${st.rate===r?'on':''}" onclick="${prefix}SetRate(${r})">${r}%</button>`).join('')
@@ -461,9 +463,11 @@ function inferEdit(e){
   const c=catOf(e.category); const incl=e.input_tax_incl||0, ex=e.amount_tax_excl||0, cnt=e.course_total;
   if(c.auto==='per' && cnt && coursePer(incl,cnt)===ex) return {mode:'auto', amount:String(incl), total:String(cnt), rate:10};
   if(c.auto==='contract' && contract70(incl)===ex) return {mode:'auto', amount:String(incl), total:'', rate:10};
-  if(taxExcl(incl,10)===ex) return {mode:'incl', amount:String(incl), total:'', rate:10};
+  if(c.modes.includes('incl') && taxExcl(incl,10)===ex) return {mode:'incl', amount:String(incl), total:'', rate:10};
   if(c.rate && taxExcl(incl,8)===ex) return {mode:'incl', amount:String(incl), total:'', rate:8};
-  return {mode: c.modes.includes('excl')?'excl':'incl', amount:String(c.modes.includes('excl')?ex:incl), total:'', rate:10};
+  if(c.modes.includes('excl')) return {mode:'excl', amount:String(ex), total:'', rate:10};
+  // コース系フォールバック（autoで価格・回数を復元）
+  return {mode:'auto', amount:String(incl), total:String(cnt||''), rate:10};
 }
 function openEdit(id){
   const e=entries.find(x=>x.id===id); if(!e) return;
