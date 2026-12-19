@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#1c1a17">
 <link rel="manifest" href="manifest.json">
 <title>売上記入票</title>
+<!-- 版を固定し、中身が変わっていないことも確かめて読み込む（integrity） -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js" integrity="sha384-tuevtT+97g9yLeuT/m52ejUJbc0hzsN6MPLiQEccySreiGjrcgk2tMBJR7/l6HGM" crossorigin="anonymous"></script>
 <style>
   *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   :root{
@@ -141,14 +143,45 @@
   .sum-prod{ background:var(--incl-bg); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:baseline; }
   .sum-prod .pl{ font-size:12px; font-weight:800; color:var(--incl); }
   .sum-prod .pv{ font-size:19px; font-weight:900; color:var(--incl); font-variant-numeric:tabular-nums; }
+
+  /* ログイン・状態表示 */
+  .h-right{ display:flex; align-items:center; gap:10px; }
+  .logout-btn{ font-size:11px; font-weight:700; color:#a89e8c; background:#26231e; border:none; border-radius:8px; padding:7px 11px; font-family:inherit; }
+  .hidden{ display:none !important; }
+  #login{ position:fixed; inset:0; z-index:300; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; overflow-y:auto; }
+  #login .lt{ font-size:21px; font-weight:800; letter-spacing:.14em; color:var(--gold-d); }
+  #login .ls{ font-size:12px; font-weight:700; color:var(--sub); margin:4px 0 22px; }
+  #login form{ display:flex; flex-direction:column; gap:12px; width:100%; max-width:300px; }
+  #login input{ width:100%; padding:14px; border:1.5px solid var(--line2); border-radius:12px; font-size:16px; color:var(--ink); background:#fff; outline:none; font-family:inherit; }
+  #login input:focus{ border-color:var(--gold); }
+  #login .add-btn{ margin-top:0; }
+  #loginMsg{ font-size:13px; font-weight:700; color:var(--danger); min-height:20px; text-align:center; }
+  body.login-open{ overflow:hidden; }
+  body.busy header, body.busy .wrap, body.busy .modal-bg{ pointer-events:none; }
+  .state{ text-align:center; padding:22px 6px; font-size:13px; font-weight:700; color:var(--danger); }
+  .state button{ display:block; margin:12px auto 0; padding:11px 20px; border:none; border-radius:11px; background:var(--ink); color:#fff; font-size:13px; font-weight:800; font-family:inherit; }
+  .saved-note{ font-size:12px; font-weight:700; color:var(--excl); text-align:center; min-height:18px; margin-top:9px; }
+  .saved-note.warn{ color:var(--danger); }
 </style>
 </head>
 <body>
 
+<!-- ログイン画面 -->
+<div id="login" class="hidden">
+  <div class="lt">売上記入票</div>
+  <div class="ls">スタッフログイン</div>
+  <form onsubmit="doLogin(event)">
+    <input type="email" id="login-email" value="staff@grancenote.com" placeholder="メールアドレス" autocomplete="username">
+    <input type="password" id="login-password" placeholder="パスワード" autocomplete="current-password">
+    <div id="loginMsg"></div>
+    <button class="add-btn" id="loginBtn" type="submit">ログイン</button>
+  </form>
+</div>
+
 <header>
   <div class="h-top">
     <div class="h-title">売上記入票<small>GRANCENOTE</small></div>
-    <div id="sync"></div>
+    <div class="h-right"><div id="sync"></div><button class="logout-btn hidden" id="logoutBtn" onclick="doLogout()">ログアウト</button></div>
   </div>
   <div class="date-row">
     <span class="dlabel">DATE</span>
@@ -176,6 +209,7 @@
       <input id="f-note" type="text" placeholder="メモ（任意）">
     </div>
     <button class="add-btn" id="addBtn" onclick="addEntry()">この売上を追加</button>
+    <div class="saved-note" id="savedNote"></div>
   </div>
 
   <div class="card">
@@ -262,14 +296,132 @@ function baseIncl(code, amount, mode, rate){
 }
 const optExcl = optIncl => taxExcl(Number(optIncl)||0, 10); // オプションは施術=10%
 
-// ================= Supabase =================
-function getSbHeaders(ct){ const h={ apikey:SUPABASE_KEY, Authorization:'Bearer '+SUPABASE_KEY }; if(ct)h['Content-Type']=ct; return h; }
+// ================= Supabase（スタッフのログインが必須） =================
+// storageKey は専用の名前にする（カルテ・予約帳と同じドメインなので、既定名だとログイン状態が混ざる）
+const AUTH_STORAGE_KEY = 'grancenote-uriage-auth';
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth:{ storageKey:AUTH_STORAGE_KEY, persistSession:true, autoRefreshToken:true, detectSessionInUrl:false },
+}) : null;
+let staffUid = null;   // スタッフ権限を確かめ済みのユーザー
+
+// kind: auth=ログイン切れ / perm=権限なし / net=通信 / lib=部品の読込失敗 / conflict=同じidが登録済み / server=その他
+class AppError extends Error{ constructor(kind, message){ super(message); this.kind=kind; } }
+const MSG = {
+  auth:'ログインが切れました。もう一度ログインしてください',
+  perm:'このアカウントでは売上記入票を使えません。スタッフ用アカウントでログインしてください',
+  net:'通信できませんでした。電波を確認してください',
+  lib:'ログインの部品を読み込めませんでした。電波を確認して、画面を開き直してください',
+};
+const appErr = (kind, detail) => new AppError(kind, MSG[kind] || detail);
+const isNetErr = e => !!e && (e.name==='AuthRetryableFetchError' || e.status===0 || e.status>=500);
 function sync(on){ document.getElementById('sync').textContent = on ? '同期中' : ''; }
-async function sbGet(t,q=''){ try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}?${q}`,{headers:getSbHeaders()}); if(!r.ok)throw 0; return await r.json(); }catch(e){ return null; } }
-async function sbInsert(t,d){ sync(true); try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}`,{method:'POST',headers:{...getSbHeaders('application/json'),Prefer:'return=representation'},body:JSON.stringify(d)}); if(!r.ok)throw new Error(await r.text()); return await r.json(); }catch(e){ alert('保存に失敗しました\n'+e.message); return null; }finally{ sync(false); } }
-async function sbPatch(t,q,d){ sync(true); try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}?${q}`,{method:'PATCH',headers:{...getSbHeaders('application/json'),Prefer:'return=minimal'},body:JSON.stringify(d)}); if(!r.ok)throw new Error(await r.text()); return true; }catch(e){ alert('更新に失敗しました\n'+e.message); return false; }finally{ sync(false); } }
-async function sbDelete(t,q){ sync(true); try{ const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}?${q}`,{method:'DELETE',headers:getSbHeaders()}); if(!r.ok)throw 0; return true; }catch(e){ return false; }finally{ sync(false); } }
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') loadDay(); });
+
+// ログイン中スタッフのセッション。無ければ必ずエラーにする（公開鍵で代わりに通信することはしない）
+async function getSession(refresh){
+  if(!sb) throw appErr('lib');
+  if(navigator.onLine===false) throw appErr('net');
+  let res;
+  try{ res = refresh ? await sb.auth.refreshSession() : await sb.auth.getSession(); }
+  catch(e){ throw appErr('net'); }
+  if(res.error && isNetErr(res.error)) throw appErr('net');
+  const ses = res.data && res.data.session;
+  if(!ses || !ses.access_token) throw appErr('auth');
+  return ses;
+}
+async function send(method, path, token, body){
+  const ac=new AbortController(); const timer=setTimeout(()=>ac.abort(), 20000);
+  try{
+    const headers={ apikey:SUPABASE_KEY, Authorization:'Bearer '+token };
+    if(method!=='GET') headers.Prefer='return=representation';
+    if(body) headers['Content-Type']='application/json';
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/${path}`,{ method, headers, cache:'no-store', signal:ac.signal, body:body?JSON.stringify(body):undefined });
+    return { status:r.status, ok:r.ok, text:await r.text() };
+  }catch(e){ throw appErr('net'); }
+  finally{ clearTimeout(timer); }
+}
+// 成功時は必ず「対象の行の配列」を返す
+async function api(method, path, body){
+  let r = await send(method, path, (await getSession()).access_token, body);
+  if(r.status===401) r = await send(method, path, (await getSession(true)).access_token, body);
+  if(r.status===401) throw appErr('auth');
+  if(r.status===403) throw appErr('perm');
+  if(r.status===409) throw new AppError('conflict','すでに登録されています');
+  if(!r.ok) throw new AppError('server',`サーバーでエラーが起きました（${r.status}）`);
+  let rows=null; try{ rows=JSON.parse(r.text); }catch(e){}
+  if(!Array.isArray(rows)) throw new AppError('server','サーバーの返事を読み取れませんでした');
+  return rows;
+}
+// 権限のないアカウントは、エラーではなく「0件」が返る。「記入なし」と見間違えないよう、
+// スタッフだけが読める表（yoyaku_staff・必ず行がある）が読めるかで先に確かめる。
+async function ensureStaff(){
+  const uid=(await getSession()).user.id;
+  if(staffUid===uid) return;
+  const rows=await api('GET','yoyaku_staff?select=id&limit=1');
+  if(!rows.length) throw appErr('perm');
+  staffUid=uid;
+}
+
+// ================= ログイン =================
+const loginOpen = () => !document.getElementById('login').classList.contains('hidden');
+function showLogin(msg){
+  document.getElementById('loginMsg').textContent = msg||'';
+  if(loginOpen()) return;
+  document.getElementById('login').classList.remove('hidden');
+  document.body.classList.add('login-open');
+  document.getElementById('logoutBtn').classList.add('hidden');
+  loadSeq++; setDay('auth');          // 読み込み途中の結果は捨てる
+  if(isDirty()) saveDraft();
+}
+function hideLogin(){
+  document.getElementById('login').classList.add('hidden');
+  document.body.classList.remove('login-open');
+  document.getElementById('logoutBtn').classList.remove('hidden');
+}
+async function dropSession(){
+  // この端末だけログアウトする（共有アカウントなので、ほかの端末は巻き込まない）
+  try{ await sb.auth.signOut({ scope:'local' }); }catch(e){}
+  try{ localStorage.removeItem(AUTH_STORAGE_KEY); }catch(e){}   // 圏外でも端末には残さない
+  staffUid=null;
+}
+async function doLogin(ev){
+  ev.preventDefault();
+  const msg=document.getElementById('loginMsg'), btn=document.getElementById('loginBtn'), pwEl=document.getElementById('login-password');
+  const email=document.getElementById('login-email').value.trim(), password=pwEl.value;
+  if(btn.disabled) return;
+  if(!sb){ msg.textContent=MSG.lib; return; }
+  if(!email||!password){ msg.textContent='メールアドレスとパスワードを入力してください'; return; }
+  btn.disabled=true; btn.textContent='確認中…'; msg.textContent='';
+  try{
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if(error){
+      if(isNetErr(error)) throw appErr('net');
+      if(error.status===429) throw new AppError('server','試した回数が多すぎます。少し待ってからもう一度お試しください');
+      throw new AppError('server','メールアドレスまたはパスワードが違います');
+    }
+    await ensureStaff();
+    pwEl.value=''; pwEl.blur(); hideLogin(); loadDay();
+  }catch(e){
+    if(e.kind==='perm') await dropSession();
+    msg.textContent = e instanceof AppError ? e.message : MSG.net;
+  }finally{ btn.disabled=false; btn.textContent='ログイン'; }
+}
+async function doLogout(){
+  if(!confirm(isDirty()||ef ? '保存していない入力があります。\nログアウトすると消えます。よろしいですか？' : 'この端末からログアウトしますか？')) return;
+  closeEdit(); closeSummary(); resetForm(); note('');
+  await dropSession();
+  showLogin('');
+}
+// ログイン切れは画面を切り替え、それ以外は知らせる。どちらも入力は消さない
+function reportError(title, e){
+  if(e.kind==='auth') showLogin('ログインが切れました。入力した内容は残っています');
+  else alert(`${title}\n${e instanceof AppError ? e.message : '予期しないエラーが起きました'}\n\n入力した内容は残っています。`);
+}
+let busy=false;
+function setBusy(on){ busy=on; sync(on); document.body.classList.toggle('busy',on); if(on&&document.activeElement) document.activeElement.blur(); updateAddBtn(); }
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='visible'){ if(!loginOpen()&&!busy) loadDay(); }
+  else if((form.id||loginOpen()) && isDirty()) saveDraft();
+});
 
 // 入力欄を中央に（固定要素は無いので隠す処理は不要）
 document.addEventListener('focusin', e=>{ if(e.target.tagName==='INPUT' && e.target.type!=='date'){ setTimeout(()=>{ try{ e.target.scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){}} ,140); } });
@@ -279,13 +431,15 @@ const DOW=['日','月','火','水','木','金','土'];
 function dateKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 let curDate = dateKey(new Date());
 let entries = [];
-let form = { cat:'teigaku', staff:null, amount:'', total:'', mode:'incl', rate:10, optOn:false, optName:'', optAmt:'' };
+let day = { state:'loading', date:null, msg:'' };   // state: loading / ok / auth / error。ok の時だけ件数・金額を出す
+let loadSeq = 0;
+let form = { cat:'teigaku', staff:null, amount:'', total:'', mode:'incl', rate:10, optOn:false, optName:'', optAmt:'', id:null };   // id: 送信を始めた売上の番号（送り直しても同じ番号＝二重にならない）
 
 function setDow(){
   const [y,m,dd]=curDate.split('-').map(Number); const w=new Date(y,m-1,dd).getDay();
   const el=document.getElementById('dow'); el.textContent=DOW[w]; el.className='dow'+(w===6?' sat':w===0?' sun':'');
 }
-function onDateChange(){ curDate=document.getElementById('date').value; setDow(); loadDay(); }
+function onDateChange(){ const v=document.getElementById('date').value; if(v) curDate=v; setDow(); loadDay(); }
 function dowStr(dk){ const [y,m,dd]=dk.split('-').map(Number); return DOW[new Date(y,m-1,dd).getDay()]; }
 
 // ================= フォーム =================
@@ -381,7 +535,7 @@ function paintResult(el, r){
   el.innerHTML = `<div class="head"><span class="dot"></span><span>自動計算</span></div><div class="body"><div class="hero"><div class="k">${r.heroK}</div><div class="v num">${yenH(r.heroV)}</div></div>${r.rows}${r.note?`<div class="rnote">${r.note}</div>`:''}</div>`;
 }
 function updateResult(){ paintResult(document.getElementById('result'), resultHtml(form)); }
-function updateAddBtn(){ const c=catOf(form.cat); const need=c.needsCount&&form.mode==='auto'; document.getElementById('addBtn').disabled = !(form.staff && Number(form.amount)>0 && (!need||Number(form.total)>0)); }
+function updateAddBtn(){ const c=catOf(form.cat); const need=c.needsCount&&form.mode==='auto'; const b=document.getElementById('addBtn'); b.textContent=busy?'保存中…':'この売上を追加'; b.disabled = busy || !(form.staff && Number(form.amount)>0 && (!need||Number(form.total)>0)); }
 
 // ================= 追加 =================
 function buildRec(st){
@@ -399,22 +553,106 @@ function buildRec(st){
     customer: document.getElementById(st._p+'-customer').value.trim()||null,
     note: note||null };
 }
-async function addEntry(){
-  form._p='f'; const rec={ date:curDate, ...buildRec(form) };
-  if(await sbInsert('uriage_entries', rec)){
-    form.amount=''; form.total=''; form.optOn=false; form.optName=''; form.optAmt='';
-    document.getElementById('f-customer').value=''; document.getElementById('f-note').value='';
-    renderFields(); renderOpt(); updateResult(); updateAddBtn(); loadDay();
+function newId(){
+  if(crypto.randomUUID) return crypto.randomUUID();
+  const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=b[6]&15|64; b[8]=b[8]&63|128;
+  const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}
+const sameRec = (row, rec) => Object.keys(rec).every(k => (row[k]??null)===(rec[k]??null));
+const formRec = () => { form._p='f'; return { date:curDate, ...buildRec(form) }; };
+function note(msg, warn){ const el=document.getElementById('savedNote'); el.textContent=msg; el.className='saved-note'+(warn?' warn':''); }
+
+// ---- 未送信の入力の控え（通信エラー・ログイン切れの間だけ端末に置き、保存できたら消す） ----
+const DRAFT_KEY='grancenote-uriage-draft';
+const isDirty = () => !!(form.amount||form.total||form.optName||form.optAmt||document.getElementById('f-customer').value||document.getElementById('f-note').value);
+function saveDraft(){
+  try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({ date:curDate, form, customer:document.getElementById('f-customer').value, note:document.getElementById('f-note').value })); }catch(e){}
+}
+function clearDraft(){ try{ localStorage.removeItem(DRAFT_KEY); }catch(e){} }
+function restoreDraft(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(DRAFT_KEY)); }catch(e){}
+  if(!d||!d.form||!catOf(d.form.cat)||!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) return;
+  Object.assign(form, d.form); curDate=d.date;
+  document.getElementById('f-customer').value=d.customer||''; document.getElementById('f-note').value=d.note||'';
+  note(`${curDate} の未送信の入力を戻しました。まだ保存されていません`, true);
+}
+function resetForm(){
+  form.amount=''; form.total=''; form.optOn=false; form.optName=''; form.optAmt=''; form.id=null;
+  document.getElementById('f-customer').value=''; document.getElementById('f-note').value='';
+  clearDraft(); renderFields(); renderOpt(); updateResult(); updateAddBtn();
+}
+
+// 1件登録する。戻り値: 登録済みの行 / null=利用者が取りやめた
+async function insertEntry(rec){
+  for(;;){
+    try{
+      const rows=await api('POST','uriage_entries',{ id:form.id, ...rec });
+      if(rows.length!==1) throw new AppError('server','保存できたか確認できませんでした');
+      return rows[0];
+    }catch(e){
+      if(e.kind!=='conflict') throw e;
+      // 前回の送信が実は届いていた
+      const prev=(await api('GET',`uriage_entries?id=eq.${form.id}`))[0];
+      if(prev && sameRec(prev, rec)) return prev;
+      const what=prev?`「${prev.date} ${catLabel(prev.category)} / ${staffName(prev.staff_id)} / ¥${yen(prev.amount_tax_excl)}（税抜）」`:'';
+      if(!confirm(`前に送った売上${what}は、すでに保存されていました。\n\nいまの入力を、別の売上としてもう1件追加しますか？\n（直したいだけの時は「キャンセル」を押し、一覧の「編集」で直してください）`)) return null;
+      form.id=newId(); saveDraft();
+    }
   }
 }
-async function loadDay(){
-  document.getElementById('date').value=curDate; setDow();
-  entries = await sbGet('uriage_entries', `date=eq.${curDate}&order=created_at.asc`) || [];
-  renderList(); updateSumBar();
+async function addEntry(){
+  if(busy) return;
+  const rec=formRec();
+  if(!form.id) form.id=newId();
+  saveDraft(); note(''); setBusy(true);
+  try{
+    const row=await insertEntry(rec);
+    if(row){ resetForm(); note(`保存しました（${catLabel(row.category)} ¥${yen(row.amount_tax_excl)}）`); }
+    else note('追加していません。入力は残してあります', true);
+    loadDay();
+  }catch(e){
+    note('まだ保存を確認できていません。もう一度「この売上を追加」を押してください（二重にはなりません）', true);
+    reportError('保存を確認できませんでした', e);
+  }finally{ setBusy(false); }
 }
+
+// ================= 読み込み =================
+function setDay(state, msg){
+  day={ state, date:curDate, msg:msg||'' };
+  if(state!=='ok') entries=[];
+  renderList(); updateSumBar();
+  if(!document.getElementById('sumModal').classList.contains('hidden')) openSummary();
+}
+async function loadDay(){
+  const seq=++loadSeq, date=curDate;
+  document.getElementById('date').value=curDate; setDow();
+  if(day.state!=='ok' || day.date!==date) setDay('loading');   // 同じ日の取り直し中は、今の一覧を出したままにする
+  try{
+    await ensureStaff();
+    const rows=await api('GET',`uriage_entries?select=*&date=eq.${date}&order=created_at.asc`);
+    if(seq!==loadSeq) return;                                   // 日付を切り替えた後に届いた古い返事は使わない
+    entries=rows; setDay('ok');
+    // 送信結果が分からないままだった売上が届いていたら、入力欄を片づける
+    const sent = !busy && form.id && rows.find(r=>r.id===form.id);
+    if(sent && sameRec(sent, formRec())){ resetForm(); note('さきほどの売上は保存できていました'); }
+  }catch(e){
+    if(seq!==loadSeq) return;
+    if(e.kind==='auth') showLogin(MSG.auth);
+    else setDay('error', e instanceof AppError ? e.message : '予期しないエラーが起きました');
+  }
+}
+const DAY_LABEL = { loading:'読み込み中…', auth:'ログインが必要です', error:'読み込めていません' };
+function dayStateHtml(){
+  if(day.state==='loading') return '<div class="empty">読み込み中…</div>';
+  if(day.state==='auth') return `<div class="state">ログインすると表示されます<button onclick="showLogin('')">ログインする</button></div>`;
+  return `<div class="state">記入を読み込めませんでした<br>${esc(day.msg)}<button onclick="loadDay()">もう一度読み込む</button><button onclick="relogin()">ログインし直す</button></div>`;
+}
+function relogin(){ closeSummary(); showLogin(''); }
 function renderList(){
   const el=document.getElementById('list');
   document.getElementById('listCnt').textContent = entries.length?`${entries.length}件`:'';
+  if(day.state!=='ok'){ el.innerHTML=dayStateHtml(); return; }
   if(!entries.length){ el.innerHTML='<div class="empty">まだ記入がありません</div>'; return; }
   el.innerHTML = entries.map(e=>{
     const c=catOf(e.category)||{};
@@ -428,6 +666,7 @@ function renderList(){
 function staffTotal(id){ return entries.filter(e=>e.staff_id===id&&e.kind==='treatment').reduce((a,e)=>a+(e.amount_tax_excl||0),0); }
 function prodTotal(){ return entries.filter(e=>e.kind==='product').reduce((a,e)=>a+(e.amount_tax_excl||0),0); }
 function updateSumBar(){
+  if(day.state!=='ok'){ document.getElementById('sumBarHint').textContent=DAY_LABEL[day.state]; return; }
   const tot = STAFF.reduce((a,s)=>a+staffTotal(s.id),0) + prodTotal();
   document.getElementById('sumBarHint').innerHTML = tot? `本日計 <b>¥${yen(tot)}</b>（税抜）　▸` : 'タップで詳細 ▸';
 }
@@ -435,6 +674,8 @@ function updateSumBar(){
 // ================= サマリーモーダル =================
 function openSummary(){
   document.getElementById('sumDate').textContent = `${curDate}（${dowStr(curDate)}）`;
+  document.getElementById('sumModal').classList.remove('hidden');
+  if(day.state!=='ok'){ document.getElementById('sumBody').innerHTML=dayStateHtml(); return; }
   let html='';
   STAFF.forEach(s=>{
     const rows = entries.filter(e=>e.staff_id===s.id && e.kind==='treatment');
@@ -448,14 +689,22 @@ function openSummary(){
   html += `<div class="sum-prod"><span class="pl">商品売上 合計（税抜）</span><span class="pv num">${yenH(prodTotal())}</span></div>`;
   if(prows.length) html += `<div style="margin-top:8px">`+prows.map(e=>`<div class="sum-item"><span class="si-l"><b>${staffName(e.staff_id)}</b>${e.customer?' '+esc(e.customer):''}</span><span class="si-v">¥${yen(e.amount_tax_excl)}</span></div>`).join('')+`</div>`;
   document.getElementById('sumBody').innerHTML = html;
-  document.getElementById('sumModal').classList.remove('hidden');
 }
 function closeSummary(){ document.getElementById('sumModal').classList.add('hidden'); }
 
 async function delEntry(id){
+  if(busy) return;
   const e=entries.find(x=>x.id===id); if(!e) return;
   if(!confirm(`削除しますか？\n${catLabel(e.category)} / ${staffName(e.staff_id)} / ¥${yen(e.amount_tax_excl)}（税抜）`)) return;
-  if(await sbDelete('uriage_entries', `id=eq.${id}`)) loadDay();
+  setBusy(true);
+  try{
+    const rows=await api('DELETE',`uriage_entries?id=eq.${id}`);
+    if(rows.length!==1) alert('この記入は見つかりませんでした。すでに削除されている可能性があります。一覧を読み込み直します。');
+    loadDay();
+  }catch(err){
+    if(err.kind==='auth') showLogin('ログインが切れたため、削除できていません。ログインしてからもう一度お試しください');
+    else{ alert('削除を確認できませんでした\n'+(err instanceof AppError?err.message:'予期しないエラーが起きました')+'\n\n一覧を読み込み直します。'); loadDay(); }
+  }finally{ setBusy(false); }
 }
 
 // ================= 編集（保存値からmode/rate逆算） =================
@@ -500,20 +749,38 @@ function eRenderOpt(){ document.getElementById('e-optArea').innerHTML = optHtml(
 function eInput(){ ef.amount=document.getElementById('e-amount')?.value||''; ef.total=document.getElementById('e-total')?.value||''; eUpdateResult(); }
 function eUpdateResult(){ paintResult(document.getElementById('e-result'), resultHtml(ef)); }
 async function saveEdit(){
+  if(busy||!ef) return;
   const c=catOf(ef.cat); const amount=Number(ef.amount)||0;
   const need=c.needsCount&&ef.mode==='auto'; const total=need?(Number(ef.total)||null):null;
   if(!ef.staff||amount<=0||(need&&(!total||total<=0))){ alert('スタッフ・金額（コースは回数も）を入力してください'); return; }
   const rec={ ...buildRec(ef), updated_at:new Date().toISOString() };
   delete rec.date;
-  if(await sbPatch('uriage_entries',`id=eq.${ef.id}`,rec)){ closeEdit(); loadDay(); }
+  setBusy(true);
+  try{
+    const rows=await api('PATCH',`uriage_entries?id=eq.${ef.id}`,rec);
+    if(rows.length===1) closeEdit();
+    else alert('この記入は見つかりませんでした。別の端末で削除された可能性があります。\n直した内容は保存されていません。');
+    loadDay();
+  }catch(e){ reportError('更新を確認できませんでした', e); }
+  finally{ setBusy(false); }
 }
 
 function esc(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
+async function start(){
+  try{ await getSession(); document.getElementById('logoutBtn').classList.remove('hidden'); }
+  catch(e){ if(e.kind==='auth'){ showLogin(''); return; } }
+  loadDay();
+}
 (function init(){
+  restoreDraft();
   document.getElementById('date').value=curDate;
   renderCatRow(); renderStaffRow(); renderFields(); renderOpt(); updateResult(); updateAddBtn(); setDow();
-  loadDay();
+  if(sb){
+    // ほかのタブでのログアウトや、更新できないログイン切れ。この中では sb の処理を呼ばない（固まるため）
+    sb.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT'){ staffUid=null; if(!loginOpen()) showLogin(MSG.auth); } });
+  }
+  start();
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
